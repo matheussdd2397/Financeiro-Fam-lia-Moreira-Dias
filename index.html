@@ -829,6 +829,14 @@ dialog.sheet[open] .sheet-in{animation:nmSobe .24s cubic-bezier(.2,.8,.2,1)}
 .lg-form .linkbtn{justify-self:center}
 .lg-dica{max-width:340px;margin:10px auto 0;line-height:1.45}
 #ajSenhaBox[hidden]{display:none}
+
+/* adicionar item com preço e mercado */
+.cm-add2{flex-direction:column;align-items:stretch}
+.cm-add2>input{width:100%}
+.cm-add-l{display:flex;gap:8px}
+.cm-add-l input{flex:1 1 0;min-width:0}
+.cm-add-l select{flex:1 1 0;min-width:0}
+.cm-add-l .btn{flex:0 0 52px;font-size:1.4rem;padding:0}
 </style>
 </head>
 <body class="deslogado">
@@ -934,8 +942,8 @@ dialog.sheet[open] .sheet-in{animation:nmSobe .24s cubic-bezier(.2,.8,.2,1)}
     <div id="cartFolga"></div>
     <h2>Fatura prevista, mês a mês</h2>
     <div class="chart" id="cartChart"></div>
-    <div class="legend"><span><i class="sw-folga"></i>Cabe até a meta (+)</span><span><i style="background:var(--sim)"></i>Compra simulada</span><span><i style="background:var(--petrol)"></i>Parcelas dentro da meta</span><span><i style="background:var(--warn)"></i>Parcelas acima da meta</span><span><i style="background:var(--k10)"></i>Mercado (lista de compras)</span><span><i style="background:var(--k7)"></i>Gastos diversos no cartão</span><span><i style="background:var(--amber)"></i>Assinaturas e contas fixas no cartão</span><span><i style="background:none;border-top:2px dashed var(--ink);border-radius:0;height:0;width:16px"></i>Meta das parcelas</span></div>
-    <p class="small muted" style="margin-top:6px">Cada barra é a fatura prevista do mês, de baixo para cima: assinaturas e contas fixas (âmbar), gastos diversos pagos no cartão (cinza), o mercado (azul; antes da compra, o valor reservado; ² = duas compras de mercado na mesma fatura), parcelas (verde se dentro da meta, vermelho se acima) e, tracejado, quanto ainda cabe em parcelas até a linha da meta. Embaixo do mês, os valores seguem a mesma ordem: quanto cabe (+), parcelas, mercado, cinza e âmbar. Uma parcela cabe na meta se couber no tracejado de todos os meses do prazo. O número em cima é o total da fatura, sem os gastos semanais. Toque numa barra para ver a fatura daquele mês no topo.</p>
+    <div class="legend"><span><i class="sw-folga"></i>Cabe até a meta (+)</span><span><i style="background:var(--sim)"></i>Compra simulada</span><span><i style="background:var(--petrol)"></i>Parcelas dentro da meta</span><span><i style="background:var(--warn)"></i>Parcelas acima da meta</span><span><i style="background:var(--k7)"></i>Gastos diversos no cartão</span><span><i style="background:var(--amber)"></i>Assinaturas e contas fixas no cartão</span><span><i style="background:none;border-top:2px dashed var(--ink);border-radius:0;height:0;width:16px"></i>Meta das parcelas</span></div>
+    <p class="small muted" style="margin-top:6px">Cada barra é a fatura prevista do mês, de baixo para cima: assinaturas e contas fixas (âmbar), gastos diversos pagos no cartão (cinza), parcelas (verde se dentro da meta, vermelho se acima) e, tracejado, quanto ainda cabe em parcelas até a linha da meta. Embaixo do mês, os valores seguem a mesma ordem: quanto cabe (+), parcelas, cinza e âmbar. Uma parcela cabe na meta se couber no tracejado de todos os meses do prazo. O número em cima é o total da fatura, sem os gastos semanais. Toque numa barra para ver a fatura daquele mês no topo.</p>
 
     <h2>Antes de parcelar, simule</h2>
     <div class="card">
@@ -1301,7 +1309,6 @@ dialog.sheet[open] .sheet-in{animation:nmSobe .24s cubic-bezier(.2,.8,.2,1)}
   <div class="grid">
     <div class="full"><label for="cMercados">Mercados e lojas (separados por vírgula)</label><input id="cMercados" type="text" autocomplete="off" placeholder="Stok, Atacadão, GB Mix, Amazon"></div>
     <div class="full"><label for="cContaCompras">Linha das Contas com o valor reservado para o mercado</label><select id="cContaCompras"></select></div>
-    <div class="full"><label class="check big"><input type="checkbox" id="cMercCartao"> <span>A compra do mercado é paga no cartão <small class="muted">(entra na fatura prevista)</small></span></label></div>
   </div>
   <h3 class="aj-h">Margem de segurança da semana</h3>
   <div class="grid">
@@ -1720,7 +1727,8 @@ function resumoCompras(D,k){
    A compra do mercado é paga no cartão. Cada item comprado entra na fatura do dia em que foi comprado (até o fechamento: fatura do mês
    seguinte; depois: a outra). Enquanto a compra do mês não está finalizada, o que falta é o maior entre o valor reservado nas Contas e o
    previsto da lista, menos o que já foi comprado. Finalizada, vale só o valor real. */
-const mercadoNoCartao=D=>(D.config||{}).mercadoNoCartao!==false;
+/* desligado de vez: a lista de compras não entra mais na fatura; o mercado no cartão é lançado normalmente nas Contas */
+const mercadoNoCartao=D=>false;
 function contaMercado(D,k){const cs=contasMes(D,k),nome=(D.config||{}).comprasConta;let c=nome?cs.find(c=>c.nome===nome):null;
   if(!c)c=cs.find(c=>/comida|mercado|supermercado|feira|rancho/i.test(c.nome));return c||null;}
 function ehContaMercado(D,c){if(!mercadoNoCartao(D))return false;const m=contaMercado(D,c.mes);return !!m&&m.id===c.id;}
@@ -2513,7 +2521,7 @@ function renderAjustes(){
   const set=(id,v)=>{if(a!==$(id))$(id).value=v;};
   set("cInicio",S.config.inicio||"");set("cAjuste",S.config.ajusteInicial!=null?fmtInput(Number(S.config.ajusteInicial)):"");set("cNomes",pessoas().join(", "));
   set("mtFixa",M.fixa);set("mtDiversos",M.diversos);set("mtCartao",M.cartao);set("mtInvest",M.investimento);set("mtSobra",M.sobra);
-  set("cEmails",(S.config.emails||[]).join(", "));set("cBrapi",S.config.brapiToken||"");set("cDolar",S.config.dolar?fmtInput(Number(S.config.dolar)):"");set("cFinnhub",S.config.finnhubToken||"");set("cMercados",Core.mercadosDe(S).join(", "));$("cMercCartao").checked=Core.mercadoNoCartao(S);{const nomes=[...new Set(S.contas.map(c=>c.nome))].sort((a,b)=>a.localeCompare(b));const sel=$("cContaCompras");sel.innerHTML=`<option value="">Automático (a que se chama Comida ou Mercado)</option>`+nomes.map(n=>`<option>${esc(n)}</option>`).join("");sel.value=nomes.includes(S.config.comprasConta)?S.config.comprasConta:"";}const gd=S.config.gordura==null?{valor:50,inicio:"2026-11"}:S.config.gordura;set("cGordura",fmtInput(Number(gd.valor)||0));{const sel=$("cGorduraIni"),base=monthKey(new Date());const ops=new Set([gd.inicio||"2026-11",...Array.from({length:25},(_,i)=>addMonths(base,i-6))]);sel.innerHTML=[...ops].sort().map(k=>`<option value="${k}">${mesNome(k)}</option>`).join("");sel.value=gd.inicio||"2026-11";}const rs=S.config.reserva||{};set("cResMeses",String(Number(rs.meses)||6));set("cResCusto",Number(rs.custo)>0?fmtInput(Number(rs.custo)):"");const mi=S.config.metasInvest||{};set("cMetaPrim",fmtInput(Number(mi.primeira)||100000));set("cMetaPasso",fmtInput(Number(mi.passo)||50000));set("cFecha",Core.diaFechamento(S));somaMetas();
+  set("cEmails",(S.config.emails||[]).join(", "));set("cBrapi",S.config.brapiToken||"");set("cDolar",S.config.dolar?fmtInput(Number(S.config.dolar)):"");set("cFinnhub",S.config.finnhubToken||"");set("cMercados",Core.mercadosDe(S).join(", "));{const nomes=[...new Set(S.contas.map(c=>c.nome))].sort((a,b)=>a.localeCompare(b));const sel=$("cContaCompras");sel.innerHTML=`<option value="">Automático (a que se chama Comida ou Mercado)</option>`+nomes.map(n=>`<option>${esc(n)}</option>`).join("");sel.value=nomes.includes(S.config.comprasConta)?S.config.comprasConta:"";}const gd=S.config.gordura==null?{valor:50,inicio:"2026-11"}:S.config.gordura;set("cGordura",fmtInput(Number(gd.valor)||0));{const sel=$("cGorduraIni"),base=monthKey(new Date());const ops=new Set([gd.inicio||"2026-11",...Array.from({length:25},(_,i)=>addMonths(base,i-6))]);sel.innerHTML=[...ops].sort().map(k=>`<option value="${k}">${mesNome(k)}</option>`).join("");sel.value=gd.inicio||"2026-11";}const rs=S.config.reserva||{};set("cResMeses",String(Number(rs.meses)||6));set("cResCusto",Number(rs.custo)>0?fmtInput(Number(rs.custo)):"");const mi=S.config.metasInvest||{};set("cMetaPrim",fmtInput(Number(mi.primeira)||100000));set("cMetaPasso",fmtInput(Number(mi.passo)||50000));set("cFecha",Core.diaFechamento(S));somaMetas();
 }
 function somaMetas(){const t=["mtFixa","mtDiversos","mtCartao","mtInvest","mtSobra"].reduce((s,id)=>s+(Number($(id).value)||0),0);
   $("mtSoma").textContent=t+"%";$("mtSoma").classList.toggle("ruim",t!==100);}
@@ -3043,26 +3051,20 @@ function renderCompras(){
     ${orc?`<div class="cm-bar dupla" role="img" aria-label="Comprado ${brl0(R.total)} e previsto ${brl0(previsto)} de ${brl0(orc.valor)}"><i class="prev" style="width:${Math.round(pcP*100)}%"></i><i style="width:${Math.round(pc*100)}%"></i></div>
       <p class="env-sub" style="margin-top:6px">Reservado nas Contas: <b>${brl0(orc.valor)}</b> (${esc(orc.fonte)})</p>`:`<p class="env-sub" style="margin-top:6px">Sem valor reservado: crie a linha "Comida" nas Contas (ou escolha a linha em Ajustes).</p>`}
     ${R.pendentes&&!R.final?`<p class="env-sub">Previsto para a lista inteira: <b>${brl0(previsto)}</b>${R.pendSemPreco?` (+${plural(R.pendSemPreco,"item","itens")} sem preço anterior)`:""}${orc?(previsto>orc.valor?` · passa ${brl0(previsto-orc.valor)} do reservado`:` · sobram ${brl0(orc.valor-previsto)}`):""}</p>`:orc&&R.total>0?`<p class="env-sub">${R.total>orc.valor?`Passou ${brl0(R.total-orc.valor)} do reservado`:`Sobraram ${brl0(orc.valor-R.total)} do reservado`}</p>`:""}
-    ${htmlFaturaMercado(k)}
     <div class="env-chips">${R.totalAnt!=null&&R.total>0?`<span>${mesCurto(R.antF)} (finalizado): ${brl0(R.totalAnt)}</span>`:""}${R.cesta.n?`<span>os mesmos ${R.cesta.n} itens: ${pctTx(R.cesta.pct)}</span>`:""}${R.descontos>0?`<span>descontos: ${brl(R.descontos)}</span>`:""}${R.economia>0.5?`<span>dava para economizar ${brl0(R.economia)}</span>`:""}</div></div>`;
   $("cmCorpo").innerHTML=cm.modo==="comparar"?htmlComparar(R,lojas):cm.modo==="relatorio"?htmlRelCompras(R,lojas,orc):htmlLista(R,lojas);
   if(cm.modo==="comparar")desenharHistorico();
 }
-/* em que fatura do cartão a compra do mês cai (e avisos quando parte dela pula um mês) */
-function htmlFaturaMercado(k){if(!Core.mercadoNoCartao(S))return "";const m=Core.mercadoDoMes(S,k,ymd(new Date())),fats=Object.keys(m.porFat).sort();
-  const normal=addMonths(k,1),depois=fats.filter(F=>F>normal),hoje=ymd(new Date()),f=Core.diaFechamento?Core.diaFechamento(S):26;
-  const partes=[];fats.forEach(F=>partes.push(`${brl0(m.porFat[F])} na fatura de ${mesNome(F)}`));if(m.falta>0.5&&m.faltaF)partes.push(`${brl0(m.falta)} ainda previstos na de ${mesNome(m.faltaF)}`);
-  if(!partes.length)return "";
-  let h=`<p class="env-sub">💳 ${partes.join(" · ")}.</p>`;
-  if(depois.length)h+=`<p class="env-sub cm-alerta">⚠ ${brl0(sum(depois.map(F=>m.porFat[F])))} foram comprados depois do fechamento e vão para a fatura de ${mesNome(depois[0])}, junto com a compra do mês seguinte. A fatura de ${mesNome(normal)} vem mais leve: guardem a diferença.</p>`;
-  else if(m.falta>0.5&&m.faltaF&&m.faltaF>normal)h+=`<p class="env-sub cm-alerta">⚠ O cartão já fechou este mês: o que comprarem agora cai na fatura de ${mesNome(m.faltaF)}, junto com a compra do mês seguinte.</p>`;
-  return h;}
 /* ---------- LISTA (para usar no mercado) ---------- */
 function htmlLista(R,lojas){
   const k=cm.mes,its=R.itens,hist=Core.historicoCompras(S),ant=R.ant,ae=document.activeElement;
   const sug=[...new Set(S.compras.map(x=>x.nome))].sort((a,b)=>a.localeCompare(b));
   const keys=new Set(its.map(x=>Core.prodKey(x.nome))),faltamAnt=ant?Core.itensCompra(S,ant).filter((x,i,a)=>!keys.has(Core.prodKey(x.nome))&&a.findIndex(y=>Core.prodKey(y.nome)===Core.prodKey(x.nome))===i):[];
-  let h=`<div class="cm-add"><input id="cmNovo" type="text" list="cmSug" placeholder="Adicionar item (ex.: Arroz 5kg)" autocomplete="off" enterkeyhint="done" aria-label="Novo item"><button type="button" class="btn" id="cmAdd" aria-label="Adicionar">+</button></div><datalist id="cmSug">${sug.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`;
+  const lojasAdd=[...new Set([...lojas,...(cm.loja&&!lojas.includes(cm.loja)?[cm.loja]:[])])];
+  let h=`<div class="cm-add cm-add2"><input id="cmNovo" type="text" list="cmSug" placeholder="Adicionar item (ex.: Arroz 5kg)" autocomplete="off" enterkeyhint="next" aria-label="Novo item">
+    <div class="cm-add-l"><input id="cmNovoPreco" type="text" inputmode="decimal" placeholder="Preço (R$)" autocomplete="off" enterkeyhint="done" aria-label="Preço do novo item" value="${esc(cm.addPreco||"")}">
+    <select id="cmNovoLoja" aria-label="Mercado do novo item"><option value="">Mercado</option>${lojasAdd.map(l=>`<option ${l===cm.loja?"selected":""}>${esc(l)}</option>`).join("")}</select>
+    <button type="button" class="btn" id="cmAdd" aria-label="Adicionar">+</button></div></div><datalist id="cmSug">${sug.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>`;
   if(faltamAnt.length)h+=`<div class="card" style="margin-bottom:12px">${its.length?`<p class="small" style="margin:0 0 8px">${plural(faltamAnt.length,"item","itens")} de ${mesNome(ant)} ainda não ${faltamAnt.length===1?"está":"estão"} nesta lista.</p><button class="btn ghost" data-copiar="1" style="width:100%">Trazer ${plural(faltamAnt.length,"item","itens")} de ${mesCurto(ant)}</button>`:
     `<p style="margin:0 0 8px">Comece pela lista de ${mesNome(ant)}: ${plural(faltamAnt.length,"item","itens")}, sem os preços (cada item mostra o preço anterior para comparar).</p><button class="btn" data-copiar="1" style="width:100%">Copiar a lista de ${mesCurto(ant)}</button>`}</div>`;
   if(!its.length)return h+(faltamAnt.length?"":`<div class="card"><p style="margin:0 0 8px">Lista vazia. Escreva os itens acima (com o tamanho no nome, como "Arroz 5kg", para comparar embalagens).</p><p class="small muted" style="margin:0">No mercado: escolha onde estão e digite o preço (o Enter pula para o próximo; com o campo vazio, repete o preço anterior). Quando o item estiver no carrinho, toque na bolinha: só aí ele conta como comprado.</p></div>`);
@@ -3076,13 +3078,13 @@ function htmlLista(R,lojas){
     if(u&&pr>0){const d=pe/u.preco-1;if(Math.abs(d)>=0.005)vr=`<span class="cm-var ${d>0?"sobe":"desce"}">${d>0?"▲":"▼"} ${Math.abs(d*100).toFixed(0)}%</span>`;}
     const cat=x.categoria||Core.categoriaDe(x.nome);
     return `<li class="cm-item${x.comprado?" ok":""}" style="--cc:${Core.corCat(cat)}"><button type="button" class="cm-chk" data-chk="${esc(x.id)}" aria-pressed="${!!x.comprado}" aria-label="${x.comprado?"Desmarcar":"Marcar"} ${esc(x.nome)}">${x.comprado?"✓":""}</button>
-      <div class="cm-main" data-ed="${esc(x.id)}"><div class="cm-nome">${esc(x.nome)}</div><div class="cm-sub">${u?`${mesCurto(u.mes)}: ${brl(u.preco)}${u.desconto>0?" c/ desc.":""}${u.local?` · ${esc(u.local)}`:""}`:"sem preço anterior"}${vr}${x.comprado&&x.local?` · <b>${esc(x.local)}</b>`:""}${ds>0?` · <span class="cm-desc">−${brl(ds)} desc.</span>`:""}${(q!==1||ds>0)&&pr>0?` · = ${brl(Core.totalItem(x))}`:""}</div></div>
+      <div class="cm-main" data-ed="${esc(x.id)}"><div class="cm-nome">${esc(x.nome)}</div><div class="cm-sub">${u?`${mesCurto(u.mes)}: ${brl(u.preco)}${u.desconto>0?" c/ desc.":""}${u.local?` · ${esc(u.local)}`:""}`:"sem preço anterior"}${vr}${x.local?` · ${x.comprado?`<b>${esc(x.local)}</b>`:esc(x.local)}`:""}${ds>0?` · <span class="cm-desc">−${brl(ds)} desc.</span>`:""}${(q!==1||ds>0)&&pr>0?` · = ${brl(Core.totalItem(x))}`:""}</div></div>
       <div class="cm-qtd"><button type="button" data-menos="${esc(x.id)}" aria-label="Diminuir ${esc(x.nome)}">−</button><span>${fmtQtd(x)}</span><button type="button" data-mais="${esc(x.id)}" aria-label="Aumentar ${esc(x.nome)}">+</button></div>
       <input class="cm-preco" data-preco="${esc(x.id)}" type="text" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="${u?fmtInput(u.etiqueta||u.preco):"R$"}" value="${pr>0?fmtInput(pr):""}" aria-label="Preço de ${esc(x.nome)}${x.unidade==="kg"?" por kg":""}"></li>`;};
   const porCat={};vis.forEach(x=>{const c=x.categoria||Core.categoriaDe(x.nome);(porCat[c]=porCat[c]||[]).push(x);});
   h+=`<div class="card cm-lista">${Core.CATS_COMPRAS.filter(c=>porCat[c]).map(c=>{const arr=porCat[c].sort((a,b)=>(a.comprado?1:0)-(b.comprado?1:0)||(a.criado||0)-(b.criado||0)),tot=sum(arr.filter(x=>x.comprado).map(Core.totalItem));
     return `<h3 class="cm-cat" style="--cc:${Core.corCat(c)}"><em>${c}</em>${tot>0?`<span>${brl(tot)}</span>`:""}</h3><ul class="cm-ul">${arr.map(row).join("")}</ul>`;}).join("")||(q?`<div style="padding:12px"><p class="small" style="margin:0 0 8px">Nada encontrado para “${esc(cm.busca)}”.</p><button class="btn ghost" data-addbusca="1" style="width:100%">Adicionar “${esc(cm.busca)}” à lista</button></div>`:`<p class="muted" style="padding:12px;margin:0">Nada aqui.</p>`)}</div>
-    <p class="sec-note">Digitar o preço não marca o item: só a bolinha marca como comprado (e grava o mercado e o dia, que decide em que fatura cai). Itens com preço e sem marcar entram no previsto. Toque no nome para mudar quantidade em kg, categoria, mercado ou desconto. O preço é por unidade (ou por kg). ▲▼ compara com a última vez que vocês compraram o item.</p>`;
+    <p class="sec-note">Digitar o preço não marca o item: só a bolinha marca como comprado (e grava o mercado e o dia). A lista de compras não entra na fatura do cartão: o mercado pago no cartão é lançado nas Contas. Itens com preço e sem marcar entram no previsto. Toque no nome para mudar quantidade em kg, categoria, mercado ou desconto. O preço é por unidade (ou por kg). ▲▼ compara com a última vez que vocês compraram o item.</p>`;
   if(!R.final&&R.comprados)h+=`<div class="card" style="margin-top:12px"><button class="btn" data-acao="finalizar" style="width:100%">✓ Finalizar a compra de ${mesNome(k)}</button>
     <p class="small muted" style="margin:8px 0 0">Finalize quando terminarem todas as idas ao mercado do mês. O total e as categorias só são comparados com meses finalizados (um mês pela metade pareceria "econômico"). A comparação de preço de cada item vale desde já.${R.pendentes?` Os itens que faltarem podem ir para a lista de ${mesNome(addMonths(k,1))}.`:""}</p></div>`;
   return h;
@@ -3092,12 +3094,14 @@ async function cmSalvarPreco(inp){const x=cmItem(inp.dataset.preco);if(!x)return
   const v=money(t);if(isNaN(v)||v<0){toast("Preço inválido.");inp.value=Number(x.preco)>0?fmtInput(Number(x.preco)):"";return;}
   /* só grava o preço: o item só conta como comprado quando a bolinha é marcada */
   if(Number(x.preco)===r2(v))return;await write(()=>aplicar([{t:"merge",col:"compras",id:x.id,data:{preco:r2(v)}}]));}
-async function cmAdicionar(){const inp=$("cmNovo");const nome=inp.value.trim();if(!nome)return;
+async function cmAdicionar(){const inp=$("cmNovo");const nome=inp.value.trim();if(!nome){toast("Digite o nome do item.");inp.focus();return;}
   const ja=Core.itensCompra(S,cm.mes).find(x=>Core.prodKey(x.nome)===Core.prodKey(nome));if(ja){toast(`"${ja.nome}" já está na lista.`);inp.value="";return;}
+  const pt=($("cmNovoPreco")||{}).value||"",pr=pt.trim()?money(pt):null;if(pr!=null&&(isNaN(pr)||pr<0)){toast("Preço inválido.");$("cmNovoPreco").focus();return;}
+  const loja=($("cmNovoLoja")||{}).value||"";
   const ant=[...S.compras].filter(x=>Core.prodKey(x.nome)===Core.prodKey(nome)).sort((a,b)=>String(b.mes).localeCompare(String(a.mes)))[0];
   const id=`c-${Date.now().toString(36)}${Math.random().toString(36).slice(2,5)}`;
-  await write(()=>aplicar([{t:"set",col:"compras",id,data:{mes:cm.mes,nome,qtd:ant?Core.qtdItem(ant):1,unidade:ant&&ant.unidade==="kg"?"kg":"un",categoria:ant&&ant.categoria?ant.categoria:Core.categoriaDe(nome),comprado:false,criado:Date.now()}}]));
-  setTimeout(()=>{const n=$("cmNovo");if(n){n.value="";n.focus();}},60);}
+  await write(()=>aplicar([{t:"set",col:"compras",id,data:{mes:cm.mes,nome,qtd:ant?Core.qtdItem(ant):1,unidade:ant&&ant.unidade==="kg"?"kg":"un",categoria:ant&&ant.categoria?ant.categoria:Core.categoriaDe(nome),comprado:false,criado:Date.now(),...(pr!=null?{preco:r2(pr)}:{}),...(loja?{local:loja}:{})}}]));
+  cm.addPreco="";setTimeout(()=>{const n=$("cmNovo"),p=$("cmNovoPreco");if(p)p.value="";if(n){n.value="";n.focus();}},60);}
 async function cmCopiar(){const ant=Core.mesAnteriorComItens(S,cm.mes);if(!ant)return;const keys=new Set(Core.itensCompra(S,cm.mes).map(x=>Core.prodKey(x.nome))),vistos=new Set(),ops=[];let i=0;
   Core.itensCompra(S,ant).forEach(x=>{const p=Core.prodKey(x.nome);if(keys.has(p)||vistos.has(p))return;vistos.add(p);
     ops.push({t:"set",col:"compras",id:`c-${Date.now().toString(36)}${(i++).toString(36)}${Math.random().toString(36).slice(2,4)}`,data:{mes:cm.mes,nome:x.nome,qtd:Core.qtdItem(x),unidade:x.unidade==="kg"?"kg":"un",categoria:x.categoria||Core.categoriaDe(x.nome),comprado:false,criado:Date.now()+i}});});
@@ -3121,10 +3125,11 @@ $("tab-compras").addEventListener("click",async e=>{
     const nq=Math.max(passo,Math.round((q+(ms?passo:-passo))*1000)/1000);if(nq!==q)await write(()=>aplicar([{t:"merge",col:"compras",id:x.id,data:{qtd:nq}}]));return;}
   const ed=t.closest("[data-ed]");if(ed){abrirItemCompra(ed.dataset.ed);return;}
   const hb=t.closest("[data-acao]");if(hb){if(hb.dataset.acao==="finalizar")cmFinalizar();if(hb.dataset.acao==="reabrir")cmReabrir();if(hb.dataset.acao==="compartilhar")compartilharCompras();if(hb.dataset.acao==="imprimir")imprimirCompras();}});
-$("tab-compras").addEventListener("change",e=>{const p=e.target.closest("[data-preco]");if(p)cmSalvarPreco(p);
+$("tab-compras").addEventListener("change",e=>{if(e.target.id==="cmNovoLoja"){cm.loja=e.target.value;lsSet("nm-cm-loja",cm.loja);const n=$("cmNovo").value,pr=$("cmNovoPreco").value;renderCompras();$("cmNovo").value=n;$("cmNovoPreco").value=pr;return;}const p=e.target.closest("[data-preco]");if(p)cmSalvarPreco(p);
   if(e.target.id==="cmProd"){cm.prod=e.target.value;desenharHistorico();}});
 $("tab-compras").addEventListener("keydown",e=>{
-  if(e.target.id==="cmNovo"&&e.key==="Enter"){e.preventDefault();cmAdicionar();return;}
+  if(e.target.id==="cmNovo"&&e.key==="Enter"){e.preventDefault();if(e.target.value.trim())$("cmNovoPreco").focus();return;}
+  if(e.target.id==="cmNovoPreco"&&e.key==="Enter"){e.preventDefault();cmAdicionar();return;}
   if(e.target.id==="cmBusca"&&e.key==="Enter"){e.preventDefault();const el=document.querySelector("#cmCorpo [data-preco]");if(el)el.focus();return;}
   const p=e.target.closest("[data-preco]");if(!p||e.key!=="Enter")return;e.preventDefault();
   if(p.value.trim()===""&&p.placeholder&&p.placeholder!=="R$")p.value=p.placeholder;   /* Enter vazio = mesmo preço da última vez */
@@ -3137,16 +3142,18 @@ $("tab-compras").addEventListener("keydown",e=>{
 $("tab-compras").addEventListener("focusin",e=>{const p=e.target.closest("[data-preco]");if(!p)return;if(p.dataset.refoco){delete p.dataset.refoco;return;}try{p.select();}catch(_){}p.dataset.manter="1";});
 /* o navegador desfaz a seleção ao soltar o dedo; isso a mantém, uma vez */
 $("tab-compras").addEventListener("mouseup",e=>{const p=e.target.closest("[data-preco]");if(p&&p.dataset.manter){e.preventDefault();delete p.dataset.manter;}});
-$("tab-compras").addEventListener("input",e=>{if(e.target.id==="cmBusca"){cm.busca=e.target.value;renderCompras();return;}const p=e.target.closest("[data-preco]");if(p)delete p.dataset.manter;});
+$("tab-compras").addEventListener("input",e=>{if(e.target.id==="cmNovoPreco"){cm.addPreco=e.target.value;return;}if(e.target.id==="cmBusca"){cm.busca=e.target.value;renderCompras();return;}const p=e.target.closest("[data-preco]");if(p)delete p.dataset.manter;});
 /* mantém o foco e o que está sendo digitado quando a lista é redesenhada */
 const _renderCompras=renderCompras;
 renderCompras=function(){const ae=document.activeElement,sel=el=>({s:el.selectionStart,e:el.selectionEnd});
-  const foco=ae&&ae.dataset&&ae.dataset.preco&&$("cmCorpo").contains(ae)?{id:ae.dataset.preco,v:ae.value,...sel(ae)}:null,novoFoco=ae&&ae.id==="cmNovo"?{v:ae.value,...sel(ae)}:null,buscaFoco=ae&&ae.id==="cmBusca"?{v:ae.value,...sel(ae)}:null;
+  const foco=ae&&ae.dataset&&ae.dataset.preco&&$("cmCorpo").contains(ae)?{id:ae.dataset.preco,v:ae.value,...sel(ae)}:null,novoFoco=ae&&ae.id==="cmNovo"?{v:ae.value,...sel(ae)}:null,buscaFoco=ae&&ae.id==="cmBusca"?{v:ae.value,...sel(ae)}:null,novoValor=$("cmNovo")?$("cmNovo").value:"",precoFoco=ae&&ae.id==="cmNovoPreco"?{v:ae.value,...sel(ae)}:null;
   _renderCompras();
   const volta=(el,f)=>{el.value=f.v;el.dataset.refoco="1";el.focus();try{el.setSelectionRange(f.s,f.e);}catch(_){}};
   if(foco){const el=[...document.querySelectorAll("#cmCorpo [data-preco]")].find(x=>x.dataset.preco===foco.id);if(el)volta(el,foco);}
   if(novoFoco){const n=$("cmNovo");if(n)volta(n,novoFoco);}
-  if(buscaFoco){const n=$("cmBusca");if(n)volta(n,buscaFoco);}};
+  if(buscaFoco){const n=$("cmBusca");if(n)volta(n,buscaFoco);}
+  if(novoValor&&$("cmNovo")&&!$("cmNovo").value)$("cmNovo").value=novoValor;
+  if(precoFoco){const n=$("cmNovoPreco");if(n)volta(n,precoFoco);}};
 /* ---------- finalizar / reabrir o mês ---------- */
 const fimMap=()=>({...((S.config||{}).comprasFim||{})});
 async function cmFinalizar(){const k=cm.mes,its=Core.itensCompra(S,k),pend=its.filter(x=>!x.comprado),tot=sum(its.filter(x=>x.comprado).map(Core.totalItem));
@@ -3584,7 +3591,7 @@ $("cSalvar").onclick=async()=>{
   const metas={fixa:n("mtFixa"),diversos:n("mtDiversos"),cartao:n("mtCartao"),investimento:n("mtInvest"),sobra:n("mtSobra")};
   const emails=[...new Set($("cEmails").value.split(/[,;\s]+/).map(s=>s.trim().toLowerCase()).filter(s=>/^\S+@\S+\.\S+$/.test(s)))];
   const fecha=parseInt($("cFecha").value,10);
-  const cfg={...S.config,inicio:ini?ymd(mondayOf(parse(ini))):(S.config.inicio||ymd(mondayOf(today))),ajusteInicial:isNaN(aj)?0:aj,pessoas:nomes.length?nomes:pessoas(),metas,metaCartao:metas.cartao,emails,brapiToken:$("cBrapi").value.trim(),finnhubToken:$("cFinnhub").value.trim(),mercados:(()=>{const l=$("cMercados").value.split(",").map(x=>x.trim()).filter(Boolean);return l.length?l:null;})(),comprasConta:$("cContaCompras").value||null,mercadoNoCartao:$("cMercCartao").checked,gordura:{valor:(()=>{const v=money($("cGordura").value);return v>0?r2(v):0;})(),inicio:$("cGorduraIni").value||"2026-11"},reserva:{meses:(()=>{const v=money($("cResMeses").value);return v>0?v:6;})(),custo:(()=>{const v=money($("cResCusto").value);return v>0?r2(v):null;})()},metasInvest:{primeira:(()=>{const v=money($("cMetaPrim").value);return v>0?r2(v):100000;})(),passo:(()=>{const v=money($("cMetaPasso").value);return v>0?r2(v):50000;})()},dolar:(()=>{const d=money($("cDolar").value);return d>0?Math.round(d*10000)/10000:null;})(),dolarEm:(()=>{const d=money($("cDolar").value);return d>0?(Math.abs(d-Number(S.config.dolar||0))<1e-9&&S.config.dolarEm?S.config.dolarEm:ymd(new Date())):null;})(),diaFechamento:fecha>=1&&fecha<=28?fecha:26};
+  const cfg={...S.config,inicio:ini?ymd(mondayOf(parse(ini))):(S.config.inicio||ymd(mondayOf(today))),ajusteInicial:isNaN(aj)?0:aj,pessoas:nomes.length?nomes:pessoas(),metas,metaCartao:metas.cartao,emails,brapiToken:$("cBrapi").value.trim(),finnhubToken:$("cFinnhub").value.trim(),mercados:(()=>{const l=$("cMercados").value.split(",").map(x=>x.trim()).filter(Boolean);return l.length?l:null;})(),comprasConta:$("cContaCompras").value||null,gordura:{valor:(()=>{const v=money($("cGordura").value);return v>0?r2(v):0;})(),inicio:$("cGorduraIni").value||"2026-11"},reserva:{meses:(()=>{const v=money($("cResMeses").value);return v>0?v:6;})(),custo:(()=>{const v=money($("cResCusto").value);return v>0?r2(v):null;})()},metasInvest:{primeira:(()=>{const v=money($("cMetaPrim").value);return v>0?r2(v):100000;})(),passo:(()=>{const v=money($("cMetaPasso").value);return v>0?r2(v):50000;})()},dolar:(()=>{const d=money($("cDolar").value);return d>0?Math.round(d*10000)/10000:null;})(),dolarEm:(()=>{const d=money($("cDolar").value);return d>0?(Math.abs(d-Number(S.config.dolar||0))<1e-9&&S.config.dolarEm?S.config.dolarEm:ymd(new Date())):null;})(),diaFechamento:fecha>=1&&fecha<=28?fecha:26};
   const ok=await write(()=>db.doc("config/geral").set(cfg),"Ajustes salvos.");if(ok)fechar("sheetAjustes");};
 $("bkBaixar").onclick=()=>{
   const limpa=arr=>Object.fromEntries(arr.map(d=>{const x={...d};const id=x.id;delete x.id;return [id,x];}));
