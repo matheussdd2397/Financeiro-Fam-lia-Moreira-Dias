@@ -437,6 +437,8 @@ details.enc summary{padding:10px 0;color:var(--muted);font-size:.9rem;cursor:poi
 .meta-ok{color:var(--petrol);font-weight:700}
 /* ===== contas em modo planilha ===== */
 .pl-card{padding:0;overflow:hidden}
+.fh-sub.fh-pago{font-weight:600;opacity:.95;margin-bottom:2px}
+.fc-row.fc-menos b{color:var(--petrol)}.fc-row.fc-tot{font-weight:800;border-top:1px solid var(--line)}.fc-row.fc-menos i,.fc-row.fc-tot i{background:transparent}
 .guardar .gd-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid color-mix(in srgb,currentColor 15%,transparent)}.guardar .gd-item:first-of-type{margin-top:6px}
 .guardar .gd-pago{flex:0 0 auto;border:0;border-radius:999px;padding:7px 12px;font:inherit;font-size:.82rem;font-weight:700;background:var(--petrol);color:var(--surface);cursor:pointer}.guardar .gd-pago:disabled{opacity:.5}
 .guardar .gd-dica{margin:6px 0 0;font-size:.78rem;opacity:.8}
@@ -1806,7 +1808,7 @@ function relatorio(D,k,hojeIn){
   const aPagar=r2(sum(noCartao.filter(g=>!g.pagoFatura).map(g=>g.valor)));
   const merc=mercadoNaFatura(D,k,ymd(hoje));
   const abatido=r2(sum(noCart.filter(x=>x.abatido).map(x=>x.valor)));
-  const fat={abatido,parcelas,fixas,div:divCartao,mercado:merc.total,mercadoPartes:merc.partes,mercadoDuas:merc.duas,gastos:gastosCartao,total:r2(parcelas+fixas+divCartao+merc.total+gastosCartao),aPagar,itens,fixasLista,divLista,gastosLista:noCartao.map(g=>({id:g.id,nome:g.descricao||g.categoria||"Gasto",valor:g.valor,data:g.data,quem:g.quem||"",pago:!!g.pagoFatura})).sort((a,b)=>(a.pago-b.pago)||String(a.data).localeCompare(String(b.data)))};
+  const fat={abatido,parcelas,fixas,div:divCartao,mercado:merc.total,mercadoPartes:merc.partes,mercadoDuas:merc.duas,gastos:gastosCartao,total:r2(parcelas+fixas+divCartao+merc.total+gastosCartao),aPagar,pagoAntes:r2(abatido+gastosCartao-aPagar),restante:r2(parcelas+fixas+divCartao+merc.total+aPagar-abatido),itens,fixasLista,divLista,gastosLista:noCartao.map(g=>({id:g.id,nome:g.descricao||g.categoria||"Gasto",valor:g.valor,data:g.data,quem:g.quem||"",pago:!!g.pagoFatura})).sort((a,b)=>(a.pago-b.pago)||String(a.data).localeCompare(String(b.data)))};
   const contas={qtd:csm.length,pagas:csm.filter(c=>c.paga).length,total:r2(sum(csm.map(c=>c.valor))),pago:r2(sum(csm.filter(c=>c.paga).map(c=>c.valor))),
     pendentes:csm.filter(c=>!c.paga).sort((a,b)=>b.valor-a.valor).map(c=>({nome:c.nome,valor:c.valor,noCartao:!!c.noCartao,tipo:tipoDe(c)}))};
   const q=quebraMes(D,k);const M=metasDe(D);
@@ -2042,7 +2044,7 @@ const marca=()=>{const ativo=nav.querySelector('button[aria-selected="true"]');c
 nav.addEventListener("click",()=>setTimeout(marca,0));
 const _rs=renderSemana;renderSemana=function(){_rs();try{resumo();}catch(e){console.error(e)}};
 function resumo(){const k=saldoAte(ui.week).k,sb=sobra(k),F=Core.relatorio(S,k,new Date()).fatura,ab=contasMes(k).filter(c=>!c.paga&&!ehEnvelope(c)),falta=sum(ab.map(c=>Number(c.valor)||0));
-  $("semResumo").innerHTML=`<div class="rk${sb!=null&&sb<0?" neg":""}"><span>Sobra do mês</span><b>${sb!=null?brl0(sb):"–"}</b></div><div class="rk"><span>Fatura prevista</span><b>${brl0(F.total)}</b></div><div class="rk"><span>Falta pagar</span><b>${brl0(falta)}</b></div>`;
+  $("semResumo").innerHTML=`<div class="rk${sb!=null&&sb<0?" neg":""}"><span>Sobra do mês</span><b>${sb!=null?brl0(sb):"–"}</b></div><div class="rk"><span>Fatura prevista</span><b>${brl0(F.restante)}</b></div><div class="rk"><span>Falta pagar</span><b>${brl0(falta)}</b></div>`;
   $("semPagar").innerHTML=ab.length?`<div class="sp-h"><h2>A pagar em ${MESES[Number(k.slice(5))-1]}</h2><button type="button" data-irc>Ver contas</button></div><div class="card" style="padding:0"><ul>${ab.slice(0,4).map(c=>`<li><i></i><span>${esc(c.nome)}</span><b>${brl(Number(c.valor)||0)}</b></li>`).join("")}</ul></div>`:"";}
 document.addEventListener("click",e=>{if(e.target.closest("[data-irc]"))nav.querySelector('button[data-tab="contas"]').click();});
 })();
@@ -2130,7 +2132,7 @@ const IC_MAIL=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 /* a fatura de um mês aberta (barra, valores e listas): usada no Painel e na aba Cartão, para os dois mostrarem sempre o mesmo número */
 function faturaHtml(F,dia){return `<div class="rel-card">${stackBar([{v:F.parcelas,cor:"var(--petrol)",label:"Parcelas e assinaturas"},{v:F.fixas,cor:"var(--amber)",label:"Contas fixas no cartão"},{v:F.div,cor:"var(--k7)",label:"Gastos diversos no cartão"},{v:F.mercado,cor:"var(--k10)",label:"Mercado"},{v:F.gastos,cor:"var(--pix)",label:"Gastos lançados"}],"Composição da fatura")}
     <div style="margin-top:10px">${legRows([{v:F.parcelas,cor:"var(--petrol)",label:`Parcelas e assinaturas (${F.itens.length})`},{v:F.fixas,cor:"var(--amber)",label:`Contas fixas no cartão (${F.fixasLista.length})`},...(F.divLista.length?[{v:F.div,cor:"var(--k7)",label:`Gastos diversos no cartão (${F.divLista.length})`}]:[]),...(F.mercado>0?[{v:F.mercado,cor:"var(--k10)",label:`Mercado${F.mercadoPartes.some(p=>p.tipo==="previsto")?" (com parte prevista)":""}`}]:[]),{v:F.gastos,cor:"var(--pix)",label:"Gastos lançados no cartão"}])}</div>
-    <div class="semrow" style="margin-top:6px"><span><b>Total previsto</b></span><b>${brl(F.total)}</b></div>
+    ${F.pagoAntes>0?`<div class="semrow" style="margin-top:6px"><span>Compras na fatura</span><b>${brl(F.total)}</b></div><div class="semrow"><span>Já pago adiantado</span><b>− ${brl(F.pagoAntes)}</b></div>`:""}<div class="semrow"${F.pagoAntes>0?"":` style="margin-top:6px"`}><span><b>Fatura prevista</b></span><b>${brl(F.restante)}</b></div>
     <div class="semrow"><span>Gastos ainda não pagos na fatura</span><b class="${F.aPagar>0?"neg":""}">${brl(F.aPagar)}</b></div>
     ${F.aPagar>0?`<details class="rel-det"><summary>O que ainda não foi pago (${F.gastosLista.filter(g=>!g.pago).length})</summary>${F.gastosLista.filter(g=>!g.pago).map(g=>`<div class="semrow"><span>${dm(g.data)} · ${esc(g.nome)}${g.quem?` <small class="muted">${esc(g.quem)}</small>`:""}</span><b>${brl(g.valor)}</b></div>`).join("")}</details>`:""}
     ${F.itens.length?`<details class="rel-det"><summary>Parcelas e assinaturas (${F.itens.length})</summary>${F.itens.map(x=>`<div class="semrow"><span>${esc(x.nome)} ${x.info?(x.info.estado==="ativa"?`<span class="falt ${x.info.restam===0?"ultima":x.info.restam<=2?"perto":""}">${x.info.i}/${x.info.n} · ${textoFalta(x.info)}</span>`:""):`<span class="falt ass">mensal</span>`}</span><b>${brl(x.valor)}</b></div>`).join("")}</details>`:""}
@@ -2346,14 +2348,14 @@ function renderFaturaMes(){
   const R=Core.relatorio(S,k,new Date()),F=R.fatura,ant=addMonths(k,-1),paga=(S.meses[k]||{}).faturaPaga;
   const A=ativo(ant)?Core.relatorio(S,ant,new Date()).fatura:null;   /* só compara com mês que está no planejamento */
   const pm=parcelasMes(k),sal=salario(k)||salarioRef(k),pct=sal?Math.round(pm/sal*100):null,acima=pct!=null&&pct>M.cartao;
-  const dif=A&&A.total>0?r2(F.total-A.total):null;
+  const dif=A&&A.restante>0?r2(F.restante-A.restante):null;
   const chip=dif==null?"":`<span class="fh-chip">${dif===0?`igual a ${mesCurto(ant)}`:`${dif>0?"▲":"▼"} ${brl0(Math.abs(dif))} vs ${mesCurto(ant)}`}</span>`;
   $("cartHero").innerHTML=`<div class="note fat-hero${acima?" neg":""}">${guilloche}
     <div class="fh-nav"><button type="button" class="fh-seta" data-fatnav="-1" aria-label="Fatura do mês anterior" ${k<=min?"disabled":""}>‹</button>
       <div class="fh-mes"><span>Fatura prevista</span><b>${mesNome(k)}</b></div>
       <button type="button" class="fh-seta" data-fatnav="1" aria-label="Fatura do mês seguinte" ${k>=max?"disabled":""}>›</button></div>
-    <div class="big num">${brl(F.total)}</div>
-    <p class="fh-sub">${pm>0?`Parcelas: ${brl0(pm)}${pct!=null?` · ${pct}% do salário (meta ${M.cartao}%)`:""}`:"Sem parcelas neste mês"}</p>
+    <div class="big num">${brl(F.restante)}</div>
+    ${F.pagoAntes>0?`<p class="fh-sub fh-pago">Já descontado: ${brl(F.pagoAntes)} pago adiantado</p>`:""}<p class="fh-sub">${pm>0?`Parcelas: ${brl0(pm)}${pct!=null?` · ${pct}% do salário (meta ${M.cartao}%)`:""}`:"Sem parcelas neste mês"}</p>
     <div class="fh-acoes">${chip}${k!==cur?`<button type="button" class="fh-link" data-fathoje>voltar para ${MESES[today.getMonth()]}</button>`:""}<span class="fh-esp"></span><button type="button" class="fat-paga${paga?" ok":""}" data-fatpaga="${k}" aria-pressed="${!!paga}">${paga?`✓ Paga${fatDm(paga)?" em "+fatDm(paga):""}`:"Marcar como paga"}</button></div></div>`;
   if(!(F.total>0)){$("fatCorpo").innerHTML=`<div class="card fat-comp"><p class="muted" style="margin:0">Nada previsto para a fatura de ${mesNome(k)}.</p></div>`+confCard(k,F.total);return;}
   const linhas=[
@@ -2365,9 +2367,9 @@ function renderFaturaMes(){
   ].filter(l=>l.v>0.004);
   const row=l=>{const resumo=`<i style="background:${l.cor}"></i><span>${l.t}${l.n?` <small>(${l.n})</small>`:""}</span><b>${brl(l.v)}</b>`;
     return l.lista&&l.lista.length?`<details class="fc-row" data-k="${l.k}"${fatAb.has(l.k)?" open":""}><summary>${resumo}</summary><div class="fc-lista">${l.lista.map(([n,v])=>`<div><span>${n}</span><b>${brl(v)}</b></div>`).join("")}</div></details>`:`<div class="fc-row fc-fixa">${resumo}</div>`;};
-  $("fatCorpo").innerHTML=`<div class="card fat-comp">${stackBar(linhas.map(l=>({v:l.v,cor:l.cor,label:l.t})),"Composição da fatura")}<div class="fc-linhas">${linhas.map(row).join("")}</div>
+  $("fatCorpo").innerHTML=`<div class="card fat-comp">${stackBar(linhas.map(l=>({v:l.v,cor:l.cor,label:l.t})),"Composição da fatura")}<div class="fc-linhas">${linhas.map(row).join("")}${F.pagoAntes>0?`<div class="fc-row fc-fixa fc-menos"><i></i><span>Já pago adiantado</span><b>− ${brl(F.pagoAntes)}</b></div><div class="fc-row fc-fixa fc-tot"><i></i><span>Fatura</span><b>${brl(F.restante)}</b></div>`:""}</div>
     ${F.gastos>0?`<p class="fc-nota">Os gastos da semana entram pelo mês em que foram lançados${F.aPagar>0?`; ${brl(F.aPagar)} ainda não foram pagos: ${F.gastosLista.filter(g=>!g.pago).map(g=>`${esc(g.nome)} (${dm(g.data)}, ${brl(g.valor)})`).join("; ")}`:""}. O cartão fecha no dia ${R.diaFechamento}.</p>`:""}
-    ${F.abatido>0?`<p class="fc-nota">Já pago adiantado: <b>${brl(F.abatido)}</b> · contas no cartão que ainda faltam pagar: <b>${brl(r2(F.fixas+F.div-F.abatido))}</b>.</p>`:""}
+    
     ${F.mercadoDuas?`<p class="fc-nota fc-alerta">⚠ Duas compras de mercado nesta fatura (uma foi feita depois do fechamento). A fatura anterior veio mais leve: a diferença precisa estar guardada.</p>`:""}</div>`+confCard(k,F.total);
 }
 $("fatCorpo").addEventListener("toggle",e=>{const d=e.target;if(!d||d.tagName!=="DETAILS"||!d.dataset.k)return;if(d.open)fatAb.add(d.dataset.k);else fatAb.delete(d.dataset.k);},true);
@@ -2430,7 +2432,7 @@ $("tab-cartao").addEventListener("click",e=>{
 function renderCartao(){renderFolga();renderFaturaMes();
   const cur=monthKey(today);const months=Array.from({length:15},(_,i)=>addMonths(cur,i));const M=metasDe();
   const sim=simItem();
-  const vals=months.map(k=>parcelasMes(k)),fxv=months.map(k=>Core.contasCartaoFixas(S,k)+assinaturasMes(k)),dvv=months.map(k=>Core.contasCartaoOutras(S,k)),hojeS=ymd(today),mkF=months.map(k=>Core.mercadoNaFatura(S,k,hojeS)),mkv=mkF.map(m=>m.total);const isAss=ui.sTipo==="assinatura";
+  const vals=months.map(k=>parcelasMes(k)),fxv=months.map(k=>sum(Core.contasDaFatura(S,k).filter(c=>tipoDe(c)==="fixa"&&!c.quitada).map(c=>Number(c.valor)||0))+assinaturasMes(k)),dvv=months.map(k=>sum(Core.contasDaFatura(S,k).filter(c=>tipoDe(c)!=="fixa"&&!c.quitada).map(c=>Number(c.valor)||0))),hojeS=ymd(today),mkF=months.map(k=>Core.mercadoNaFatura(S,k,hojeS)),mkv=mkF.map(m=>m.total);const isAss=ui.sTipo==="assinatura";
   const simv=months.map(k=>sim&&!isAss?itemNoMes(sim,k):0),simA=months.map(k=>sim&&isAss?itemNoMes(sim,k):0);
   const metas=months.map(k=>{const s=salarioRef(k);return s?s*M.cartao/100:null;});
   const c0=vals[0]+fxv[0]+dvv[0]+mkv[0],s0=salario(cur)||salarioRef(cur);const p0=s0?Math.round(vals[0]/s0*100):null;
@@ -2541,8 +2543,8 @@ function faturaPlanilha(k){
   const lin=(t,v)=>v>0.004?`<tr class="ro"><td>${t}</td><td class="num">${brl(v)}</td><td></td></tr>`:"";
   return `<tr class="grp"><td colspan="3">💳 Fatura do cartão em ${mesNome(k)}</td></tr>`
     +lin("Parcelas e assinaturas",FT.parcelas)+lin("Contas pagas no cartão",r2(FT.fixas+FT.div))
-    +lin(`Mercado${FT.mercadoPartes.some(p=>p.tipo==="previsto")?" (com parte prevista)":""}`,FT.mercado)+lin("Gastos da semana no cartão",FT.gastos)
-    +`<tr class="sub"><td>Total da fatura${paga?` <small class="muted">· paga${pd?" em "+pd:""}</small>`:""}</td><td class="num">${brl(FT.total)}</td><td class="ck"><input type="checkbox" class="plfat" data-k="${k}" ${paga?"checked":""} aria-label="Fatura de ${mesNome(k)} paga"></td></tr>`;
+    +lin(`Mercado${FT.mercadoPartes.some(p=>p.tipo==="previsto")?" (com parte prevista)":""}`,FT.mercado)+lin("Gastos da semana no cartão",FT.gastos)+(FT.pagoAntes>0?`<tr class="ro"><td>Já pago adiantado</td><td class="num">− ${brl(FT.pagoAntes)}</td><td></td></tr>`:"")
+    +`<tr class="sub"><td>Total da fatura${paga?` <small class="muted">· paga${pd?" em "+pd:""}</small>`:""}</td><td class="num">${brl(FT.restante)}</td><td class="ck"><input type="checkbox" class="plfat" data-k="${k}" ${paga?"checked":""} aria-label="Fatura de ${mesNome(k)} paga"></td></tr>`;
 }
 function renderPlanilhaContas(k){
   const box=$("contasPlanilha"),ae=document.activeElement;
