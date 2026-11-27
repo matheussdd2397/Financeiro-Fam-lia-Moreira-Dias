@@ -437,6 +437,9 @@ details.enc summary{padding:10px 0;color:var(--muted);font-size:.9rem;cursor:poi
 .meta-ok{color:var(--petrol);font-weight:700}
 /* ===== contas em modo planilha ===== */
 .pl-card{padding:0;overflow:hidden}
+.guardar .gd-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid color-mix(in srgb,currentColor 15%,transparent)}.guardar .gd-item:first-of-type{margin-top:6px}
+.guardar .gd-pago{flex:0 0 auto;border:0;border-radius:999px;padding:7px 12px;font:inherit;font-size:.82rem;font-weight:700;background:var(--petrol);color:var(--surface);cursor:pointer}.guardar .gd-pago:disabled{opacity:.5}
+.guardar .gd-dica{margin:6px 0 0;font-size:.78rem;opacity:.8}
 .sem-abertos summary{cursor:pointer;list-style:none}.sem-abertos summary::-webkit-details-marker{display:none}.sem-abertos[open] summary{margin-bottom:6px}.sem-abertos .semrow{padding:6px 2px;border-top:1px solid var(--line);color:var(--ink)}
 table.pl td.nm .falt{margin-left:4px}
 table.pl{width:100%;border-collapse:collapse;font-size:.92rem}
@@ -1478,7 +1481,7 @@ const faturaDe=c=>c.fatura||c.mes;
 const contasDaFatura=(D,F)=>D.contas.filter(c=>c.noCartao&&!ehContaMercado(D,c)&&faturaDe(c)===F).sort((a,b)=>(b.valor||0)-(a.valor||0));
 const contasNoCartao=(D,k)=>sum(contasDaFatura(D,k).map(c=>c.valor));
 /* compras do orçamento de M que só serão cobradas numa fatura seguinte e ainda não foram abatidas: dinheiro a guardar */
-function guardarFaturas(D,M){const por={};D.contas.filter(c=>c.mes===M&&c.noCartao&&!ehContaMercado(D,c)&&faturaDe(c)>M&&!c.quitada).forEach(c=>{const F=faturaDe(c);(por[F]=por[F]||{F,total:0,itens:[]}).total+=Number(c.valor)||0;por[F].itens.push(c.nome);});
+function guardarFaturas(D,M){const por={};D.contas.filter(c=>c.mes===M&&c.noCartao&&!ehContaMercado(D,c)&&faturaDe(c)>M&&!c.quitada).forEach(c=>{const F=faturaDe(c);(por[F]=por[F]||{F,total:0,itens:[]}).total+=Number(c.valor)||0;por[F].itens.push({id:c.id,nome:c.nome,valor:Number(c.valor)||0});});
   return Object.values(por).map(x=>({...x,total:r2(x.total)})).sort((a,b)=>a.F.localeCompare(b.F));}
 /* contas pagas no cartão, separadas pelo grupo: fixas (contam em Despesas fixas) e as outras, como gastos diversos (contam no grupo delas) */
 const contasCartaoFixas=(D,k)=>sum(contasDaFatura(D,k).filter(c=>tipoDe(c)==="fixa").map(c=>c.valor));
@@ -1944,7 +1947,7 @@ function renderOrc(){ui.orc=ui.orc||"sem";
   if(ui.orc==="sem"){$("gOrcInfo").innerHTML="Sai do dinheiro da semana. Fica <b>a pagar</b> até vocês marcarem que já pagaram na fatura.";return;}
   const k=ui.orc,F=Core.primeiraParcela(S,data);
   let s=`Vai para <b>Contas de ${mesNome(k)}</b> como gasto diverso no cartão e <b>não mexe no dinheiro da semana</b>. Pela data da compra, o banco cobra na fatura de <b>${mesNome(F)}</b>.`;
-  if(F>k&&!$("gPago").checked)s+=` Guarde o valor em ${mesCurto(k)} para essa fatura, ou abata agora.`;
+  if(F>k&&!$("gPago").checked)s+=` Se já pagou adiantado, marque <b>Já paguei esse valor na fatura</b> logo abaixo. Se não, o app lembra de guardar o valor em ${mesCurto(k)}, e depois você marca em Contas › ${mesCurto(k)} › Já paguei.`;
   if(F<k)s+=` ⚠ A fatura chega antes do mês do orçamento: em ${mesCurto(F)} vocês pagam um valor que só será descontado em ${mesCurto(k)}.`;
   $("gOrcInfo").innerHTML=s;}
 $("gOrc").addEventListener("click",e=>{const b=e.target.closest("button[data-o]");if(!b)return;ui.orc=b.dataset.o;renderOrc();});
@@ -2510,7 +2513,7 @@ function renderContas(){
     <div class="resumo-chips">
       <button type="button" data-mes-ed><span>Salário</span><b>${sal?brl0(sal):"definir"}</b></button>
       <button type="button" data-mes-ed><span>Sobra do mês</span><b class="${sb!=null&&sb<0?"neg":""}">${sb!=null?brl0(sb):"–"}</b></button>
-      <button type="button" data-mes-ed><span>Por semana</span><b>${orc!=null?brl0(Core.cotaSemanal(S,k)):"–"}</b></button></div></div>${gF.length?`<div class="guardar">${gF.map(g=>`💳 Guardar <b>${brl(g.total)}</b> deste mês para a fatura de ${mesNome(g.F)} <small>(${g.itens.map(esc).join(", ")})</small>`).join("<br>")}</div>`:""}`;
+      <button type="button" data-mes-ed><span>Por semana</span><b>${orc!=null?brl0(Core.cotaSemanal(S,k)):"–"}</b></button></div></div>${gF.length?`<div class="guardar">${gF.map(g=>`<div>💳 Guardar <b>${brl(g.total)}</b> deste mês para a fatura de ${mesNome(g.F)}</div>${g.itens.map(x=>`<div class="gd-item"><span>${esc(x.nome)} <b>${brl(x.valor)}</b></span><button type="button" class="gd-pago" data-quitar="${esc(x.id)}">✓ Já paguei</button></div>`).join("")}`).join("")}<p class="gd-dica">Pagou adiantado no banco? Toque em <b>Já paguei</b> e o aviso some.</p></div>`:""}`;
   const nPagar=cs.filter(c=>!c.paga).length;
   $("contasFiltro").innerHTML=[["todas",`Todas (${cs.length})`],["pagar",`A pagar (${nPagar})`],["pagas",`Pagas (${cs.length-nPagar})`]].map(([v,t])=>`<button type="button" data-f="${v}" aria-pressed="${ui.cf===v}">${t}</button>`).join("");
   const passa=c=>ui.cf==="todas"||(ui.cf==="pagar"?!c.paga:!!c.paga);
@@ -3603,7 +3606,10 @@ $("cartFixas").addEventListener("click",e=>{const li=e.target.closest("li[data-c
 $("mPrev").onclick=()=>{ui.mes=addMonths(ui.mes,-1);renderContas();};
 $("mNext").onclick=()=>{ui.mes=addMonths(ui.mes,1);renderContas();};
 $("contasFiltro").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(!b)return;ui.cf=b.dataset.f;renderContas();});
-$("contasTopo").addEventListener("click",e=>{if(e.target.closest("[data-mes-ed]"))abrirMes(ui.mes);});
+$("contasTopo").addEventListener("click",e=>{const q=e.target.closest("[data-quitar]");
+  if(q){const c=S.contas.find(x=>x.id===q.dataset.quitar);if(!c)return;q.disabled=true;
+    write(()=>aplicar([{t:"merge",col:"contas",id:c.id,data:{quitada:ymd(new Date()),paga:true}}]),`${c.nome} marcado como pago (abatido da fatura).`);return;}
+  if(e.target.closest("[data-mes-ed]"))abrirMes(ui.mes);});
 $("contasGrupos").addEventListener("click",e=>{
   const c=e.target.closest("[data-cpaga]");
   if(c){write(()=>db.doc("contas/"+c.dataset.cpaga).update({paga:c.getAttribute("aria-pressed")!=="true"}));return;}
