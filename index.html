@@ -1481,7 +1481,7 @@ const faturaDe=c=>c.fatura||c.mes;
 const contasDaFatura=(D,F)=>D.contas.filter(c=>c.noCartao&&!ehContaMercado(D,c)&&faturaDe(c)===F).sort((a,b)=>(b.valor||0)-(a.valor||0));
 const contasNoCartao=(D,k)=>sum(contasDaFatura(D,k).map(c=>c.valor));
 /* compras do orçamento de M que só serão cobradas numa fatura seguinte e ainda não foram abatidas: dinheiro a guardar */
-function guardarFaturas(D,M){const por={};D.contas.filter(c=>c.mes===M&&c.noCartao&&!ehContaMercado(D,c)&&faturaDe(c)>M&&!c.quitada).forEach(c=>{const F=faturaDe(c);(por[F]=por[F]||{F,total:0,itens:[]}).total+=Number(c.valor)||0;por[F].itens.push({id:c.id,nome:c.nome,valor:Number(c.valor)||0});});
+function guardarFaturas(D,M){const por={};D.contas.filter(c=>c.mes===M&&c.noCartao&&!ehContaMercado(D,c)&&faturaDe(c)>M&&!c.quitada&&!c.paga).forEach(c=>{const F=faturaDe(c);(por[F]=por[F]||{F,total:0,itens:[]}).total+=Number(c.valor)||0;por[F].itens.push({id:c.id,nome:c.nome,valor:Number(c.valor)||0});});
   return Object.values(por).map(x=>({...x,total:r2(x.total)})).sort((a,b)=>a.F.localeCompare(b.F));}
 /* contas pagas no cartão, separadas pelo grupo: fixas (contam em Despesas fixas) e as outras, como gastos diversos (contam no grupo delas) */
 const contasCartaoFixas=(D,k)=>sum(contasDaFatura(D,k).filter(c=>tipoDe(c)==="fixa").map(c=>c.valor));
@@ -1947,7 +1947,7 @@ function renderOrc(){ui.orc=ui.orc||"sem";
   if(ui.orc==="sem"){$("gOrcInfo").innerHTML="Sai do dinheiro da semana. Fica <b>a pagar</b> até vocês marcarem que já pagaram na fatura.";return;}
   const k=ui.orc,F=Core.primeiraParcela(S,data);
   let s=`Vai para <b>Contas de ${mesNome(k)}</b> como gasto diverso no cartão e <b>não mexe no dinheiro da semana</b>. Pela data da compra, o banco cobra na fatura de <b>${mesNome(F)}</b>.`;
-  if(F>k&&!$("gPago").checked)s+=` Se já pagou adiantado, marque <b>Já paguei esse valor na fatura</b> logo abaixo. Se não, o app lembra de guardar o valor em ${mesCurto(k)}, e depois você marca em Contas › ${mesCurto(k)} › Já paguei.`;
+  if(F>k&&!$("gPago").checked)s+=` Se já pagou adiantado, marque <b>Já paguei esse valor na fatura</b> logo abaixo. Se não, o app lembra de guardar o valor em ${mesCurto(k)}, e depois é só marcar o check dela em Contas › ${mesCurto(k)}.`;
   if(F<k)s+=` ⚠ A fatura chega antes do mês do orçamento: em ${mesCurto(F)} vocês pagam um valor que só será descontado em ${mesCurto(k)}.`;
   $("gOrcInfo").innerHTML=s;}
 $("gOrc").addEventListener("click",e=>{const b=e.target.closest("button[data-o]");if(!b)return;ui.orc=b.dataset.o;renderOrc();});
@@ -2513,7 +2513,7 @@ function renderContas(){
     <div class="resumo-chips">
       <button type="button" data-mes-ed><span>Salário</span><b>${sal?brl0(sal):"definir"}</b></button>
       <button type="button" data-mes-ed><span>Sobra do mês</span><b class="${sb!=null&&sb<0?"neg":""}">${sb!=null?brl0(sb):"–"}</b></button>
-      <button type="button" data-mes-ed><span>Por semana</span><b>${orc!=null?brl0(Core.cotaSemanal(S,k)):"–"}</b></button></div></div>${gF.length?`<div class="guardar">${gF.map(g=>`<div>💳 Guardar <b>${brl(g.total)}</b> deste mês para a fatura de ${mesNome(g.F)}</div>${g.itens.map(x=>`<div class="gd-item"><span>${esc(x.nome)} <b>${brl(x.valor)}</b></span><button type="button" class="gd-pago" data-quitar="${esc(x.id)}">✓ Já paguei</button></div>`).join("")}`).join("")}<p class="gd-dica">Pagou adiantado no banco? Toque em <b>Já paguei</b> e o aviso some.</p></div>`:""}`;
+      <button type="button" data-mes-ed><span>Por semana</span><b>${orc!=null?brl0(Core.cotaSemanal(S,k)):"–"}</b></button></div></div>${gF.length?`<div class="guardar">${gF.map(g=>`<div>💳 Guardar <b>${brl(g.total)}</b> deste mês para a fatura de ${mesNome(g.F)}</div>${g.itens.map(x=>`<div class="gd-item"><span>${esc(x.nome)} <b>${brl(x.valor)}</b></span><button type="button" class="gd-pago" data-quitar="${esc(x.id)}">✓ Já paguei</button></div>`).join("")}`).join("")}<p class="gd-dica">Pagou adiantado no banco? Toque em <b>Já paguei</b> aqui ou marque o check da conta na lista: o aviso some.</p></div>`:""}`;
   const nPagar=cs.filter(c=>!c.paga).length;
   $("contasFiltro").innerHTML=[["todas",`Todas (${cs.length})`],["pagar",`A pagar (${nPagar})`],["pagas",`Pagas (${cs.length-nPagar})`]].map(([v,t])=>`<button type="button" data-f="${v}" aria-pressed="${ui.cf===v}">${t}</button>`).join("");
   const passa=c=>ui.cf==="todas"||(ui.cf==="pagar"?!c.paga:!!c.paga);
@@ -3485,6 +3485,8 @@ function scFatPreenche(c,mes){
   $("scData").value=c&&c.dataCompra?c.dataCompra:"";$("scQuitada").checked=!!(c&&c.quitada);scFatLayout();}
 $("scData").addEventListener("change",()=>{const d=$("scData").value;if(d){const F=Core.primeiraParcela(S,d);if(![...$("scFatura").options].some(o=>o.value===F))$("scFatura").insertAdjacentHTML("beforeend",`<option value="${F}">${mesNome(F)}</option>`);$("scFatura").value=F;}scFatLayout();});
 ["scFatura","scQuitada","scCartao"].forEach(id=>$(id).addEventListener("change",scFatLayout));
+$("scPaga").addEventListener("change",()=>{if($("scCartao").checked){$("scQuitada").checked=$("scPaga").checked;scFatLayout();}});
+$("scQuitada").addEventListener("change",()=>{if(!$("scPagaBox").hidden)$("scPaga").checked=$("scQuitada").checked;});
 const scFatDados=(cart,mesAlvo,mesBase)=>{if(!cart)return {fatura:null,dataCompra:null,quitada:null};
   const F=$("scFatura").value||mesBase,off=(()=>{const [a,b]=mesBase.split("-").map(Number),[c,d]=F.split("-").map(Number);return (c-a)*12+(d-b);})(),Fk=addMonths(mesAlvo,off);
   return {fatura:Fk===mesAlvo?null:Fk,dataCompra:mesAlvo===mesBase?($("scData").value||null):null,quitada:mesAlvo===mesBase&&$("scQuitada").checked?ymd(new Date()):null};};
@@ -3606,13 +3608,17 @@ $("cartFixas").addEventListener("click",e=>{const li=e.target.closest("li[data-c
 $("mPrev").onclick=()=>{ui.mes=addMonths(ui.mes,-1);renderContas();};
 $("mNext").onclick=()=>{ui.mes=addMonths(ui.mes,1);renderContas();};
 $("contasFiltro").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(!b)return;ui.cf=b.dataset.f;renderContas();});
+/* conta no cartão: marcar como paga = já antecipou no banco (abatida da fatura); desmarcar desfaz */
+function marcarContaPaga(id,val){const c=S.contas.find(x=>x.id===id);const d={paga:val};
+  if(c&&c.noCartao)d.quitada=val?(c.quitada||ymd(new Date())):null;
+  return write(()=>db.doc("contas/"+id).update(d));}
 $("contasTopo").addEventListener("click",e=>{const q=e.target.closest("[data-quitar]");
   if(q){const c=S.contas.find(x=>x.id===q.dataset.quitar);if(!c)return;q.disabled=true;
     write(()=>aplicar([{t:"merge",col:"contas",id:c.id,data:{quitada:ymd(new Date()),paga:true}}]),`${c.nome} marcado como pago (abatido da fatura).`);return;}
   if(e.target.closest("[data-mes-ed]"))abrirMes(ui.mes);});
 $("contasGrupos").addEventListener("click",e=>{
   const c=e.target.closest("[data-cpaga]");
-  if(c){write(()=>db.doc("contas/"+c.dataset.cpaga).update({paga:c.getAttribute("aria-pressed")!=="true"}));return;}
+  if(c){marcarContaPaga(c.dataset.cpaga,c.getAttribute("aria-pressed")!=="true");return;}
   const ci=e.target.closest("li[data-ci]");if(ci){abrirCartaoItem(ci.dataset.ci);return;}
   const li=e.target.closest("li[data-c]");if(li)abrirConta({modo:"editar",id:li.dataset.c});});
 $("contasModo").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ui.cm=b.dataset.v;try{localStorage.setItem("nm-contas-modo",ui.cm);}catch(_){};renderContas();});
@@ -3628,7 +3634,7 @@ pl.addEventListener("change",async e=>{
     if(Math.abs(r2(n)-Number(c.valor))<0.005){v.value=fmtInput(c.valor);return;}
     await write(()=>db.doc("contas/"+c.id).update({valor:r2(n)}),`${c.nome}: ${brl(r2(n))}`);return;}
   const pf=e.target.closest(".plfat");if(pf){await togglePagaFatura(pf.dataset.k,pf.checked);return;}
-  const p=e.target.closest(".plp");if(p)await write(()=>db.doc("contas/"+p.dataset.c).update({paga:p.checked}));});
+  const p=e.target.closest(".plp");if(p)await marcarContaPaga(p.dataset.c,p.checked);});
 /* Enter: sai da célula (o que salva) e vai para a próxima, mesmo que a tabela seja redesenhada ao salvar */
 let plProx=null;
 pl.addEventListener("keydown",e=>{const v=e.target.closest(".plv");if(!v||e.key!=="Enter")return;e.preventDefault();
