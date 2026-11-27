@@ -437,6 +437,8 @@ details.enc summary{padding:10px 0;color:var(--muted);font-size:.9rem;cursor:poi
 .meta-ok{color:var(--petrol);font-weight:700}
 /* ===== contas em modo planilha ===== */
 .pl-card{padding:0;overflow:hidden}
+.sem-abertos summary{cursor:pointer;list-style:none}.sem-abertos summary::-webkit-details-marker{display:none}.sem-abertos[open] summary{margin-bottom:6px}.sem-abertos .semrow{padding:6px 2px;border-top:1px solid var(--line);color:var(--ink)}
+table.pl td.nm .falt{margin-left:4px}
 table.pl{width:100%;border-collapse:collapse;font-size:.92rem}
 table.pl th{text-align:left;font-size:.78rem;color:var(--muted);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line)}
 table.pl td{padding:3px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -887,7 +889,7 @@ dialog.sheet[open] .sheet-in{animation:nmSobe .24s cubic-bezier(.2,.8,.2,1)}
     <div id="semEnv"></div>
     <div class="sec-head"><h2 id="semListaTitulo">Gastos da semana</h2><span id="semTotal"></span></div>
     <div class="card"><ul class="list" id="semLista"></ul></div>
-    <p class="small muted" id="semFatura" style="margin-top:10px"></p>
+    <div class="small muted" id="semFatura" style="margin-top:10px"></div>
   </section>
 
   <!-- PAINEL -->
@@ -1800,7 +1802,7 @@ function relatorio(D,k,hojeIn){
   const aPagar=r2(sum(noCartao.filter(g=>!g.pagoFatura).map(g=>g.valor)));
   const merc=mercadoNaFatura(D,k,ymd(hoje));
   const abatido=r2(sum(noCart.filter(x=>x.abatido).map(x=>x.valor)));
-  const fat={abatido,parcelas,fixas,div:divCartao,mercado:merc.total,mercadoPartes:merc.partes,mercadoDuas:merc.duas,gastos:gastosCartao,total:r2(parcelas+fixas+divCartao+merc.total+gastosCartao),aPagar,itens,fixasLista,divLista};
+  const fat={abatido,parcelas,fixas,div:divCartao,mercado:merc.total,mercadoPartes:merc.partes,mercadoDuas:merc.duas,gastos:gastosCartao,total:r2(parcelas+fixas+divCartao+merc.total+gastosCartao),aPagar,itens,fixasLista,divLista,gastosLista:noCartao.map(g=>({id:g.id,nome:g.descricao||g.categoria||"Gasto",valor:g.valor,data:g.data,quem:g.quem||"",pago:!!g.pagoFatura})).sort((a,b)=>(a.pago-b.pago)||String(a.data).localeCompare(String(b.data)))};
   const contas={qtd:csm.length,pagas:csm.filter(c=>c.paga).length,total:r2(sum(csm.map(c=>c.valor))),pago:r2(sum(csm.filter(c=>c.paga).map(c=>c.valor))),
     pendentes:csm.filter(c=>!c.paga).sort((a,b)=>b.valor-a.valor).map(c=>({nome:c.nome,valor:c.valor,noCartao:!!c.noCartao,tipo:tipoDe(c)}))};
   const q=quebraMes(D,k);const M=metasDe(D);
@@ -2074,8 +2076,9 @@ function renderSemana(){renderEnvelopes();
     <div class="s">${sub}</div></div>
     <span class="amt">${brl(g.valor)}</span>
     ${f==="cartao"&&!pc?chkBtn("data-pago",g.id,g.pagoFatura,"Marcar como pago na fatura"):`<span class="chk-vazio"></span>`}</li>`;}).join(""):`<li class="empty">Nenhum gasto lançado nesta semana. Use o botão Gasto para lançar o primeiro.</li>`;
-  const aberto=sum(S.gastos.filter(g=>formaDe(g)==="cartao"&&!Core.parcelado(g)&&!g.pagoFatura).map(g=>g.valor));
-  $("semFatura").textContent=aberto>0?`Há ${brl(aberto)} em gastos no cartão que ainda não foram pagos na fatura.`:"Todos os gastos no cartão já foram pagos na fatura.";
+  const abertos=S.gastos.filter(g=>formaDe(g)==="cartao"&&!Core.parcelado(g)&&!g.pagoFatura).sort((a,b)=>String(a.data).localeCompare(String(b.data)));
+  const aberto=sum(abertos.map(g=>g.valor));
+  $("semFatura").innerHTML=aberto>0?`<details class="sem-abertos"><summary>Há <b>${brl(aberto)}</b> em gastos no cartão que ainda não foram pagos na fatura (${abertos.length}). Toque para ver.</summary>${abertos.map(g=>`<div class="semrow"><span>${dm(g.data)} · ${esc(g.descricao||g.categoria||"Gasto")}${g.quem?` <small>${esc(g.quem)}</small>`:""}</span><b>${brl(g.valor)}</b></div>`).join("")}</details>`:"Todos os gastos no cartão já foram pagos na fatura.";
 }
 
 /* ---------- Painel > Mês (o relatório) ---------- */
@@ -2112,6 +2115,7 @@ function faturaHtml(F,dia){return `<div class="rel-card">${stackBar([{v:F.parcel
     <div style="margin-top:10px">${legRows([{v:F.parcelas,cor:"var(--petrol)",label:`Parcelas e assinaturas (${F.itens.length})`},{v:F.fixas,cor:"var(--amber)",label:`Contas fixas no cartão (${F.fixasLista.length})`},...(F.divLista.length?[{v:F.div,cor:"var(--k7)",label:`Gastos diversos no cartão (${F.divLista.length})`}]:[]),...(F.mercado>0?[{v:F.mercado,cor:"var(--k10)",label:`Mercado${F.mercadoPartes.some(p=>p.tipo==="previsto")?" (com parte prevista)":""}`}]:[]),{v:F.gastos,cor:"var(--pix)",label:"Gastos lançados no cartão"}])}</div>
     <div class="semrow" style="margin-top:6px"><span><b>Total previsto</b></span><b>${brl(F.total)}</b></div>
     <div class="semrow"><span>Gastos ainda não pagos na fatura</span><b class="${F.aPagar>0?"neg":""}">${brl(F.aPagar)}</b></div>
+    ${F.aPagar>0?`<details class="rel-det"><summary>O que ainda não foi pago (${F.gastosLista.filter(g=>!g.pago).length})</summary>${F.gastosLista.filter(g=>!g.pago).map(g=>`<div class="semrow"><span>${dm(g.data)} · ${esc(g.nome)}${g.quem?` <small class="muted">${esc(g.quem)}</small>`:""}</span><b>${brl(g.valor)}</b></div>`).join("")}</details>`:""}
     ${F.itens.length?`<details class="rel-det"><summary>Parcelas e assinaturas (${F.itens.length})</summary>${F.itens.map(x=>`<div class="semrow"><span>${esc(x.nome)} ${x.info?(x.info.estado==="ativa"?`<span class="falt ${x.info.restam===0?"ultima":x.info.restam<=2?"perto":""}">${x.info.i}/${x.info.n} · ${textoFalta(x.info)}</span>`:""):`<span class="falt ass">mensal</span>`}</span><b>${brl(x.valor)}</b></div>`).join("")}</details>`:""}
     ${F.fixasLista.length?`<details class="rel-det"><summary>Contas fixas no cartão (${F.fixasLista.length})</summary>${F.fixasLista.map(x=>`<div class="semrow"><span>${esc(x.nome)}${x.abatido?` <small class="muted">✓ abatido</small>`:""}</span><b>${brl(x.valor)}</b></div>`).join("")}</details>`:""}
      ${F.mercado>0?`<details class="rel-det"><summary>Mercado (${brl(F.mercado)})</summary>${F.mercadoPartes.map(p=>`<div class="semrow"><span>Compra de ${mesNome(p.mes)}: ${p.tipo==="previsto"?"ainda a comprar (previsto)":"já comprado"}</span><b>${brl(p.valor)}</b></div>`).join("")}</details>${F.mercadoDuas?`<p class="small" style="color:var(--warn);margin:6px 0 0">⚠ Esta fatura tem duas compras de mercado (uma foi feita depois do fechamento). A fatura anterior veio mais leve: a diferença precisa estar guardada.</p>`:""}`:""}
@@ -2340,12 +2344,12 @@ function renderFaturaMes(){
     {k:"fixa",cor:"var(--amber)",t:"Contas fixas no cartão",n:F.fixasLista.length,v:F.fixas,lista:F.fixasLista.map(x=>[`${esc(x.nome)}${x.mes&&x.mes!==k?` <small>orç. ${mesCurto(x.mes)}</small>`:""}${x.abatido?` <small class="tag-ok">✓ abatido</small>`:""}`,x.valor])},
     {k:"div",cor:"var(--k7)",t:"Gastos diversos no cartão",n:F.divLista.length,v:F.div,lista:F.divLista.map(x=>[`${esc(x.nome)}${x.mes&&x.mes!==k?` <small>orç. ${mesCurto(x.mes)}</small>`:""}${x.abatido?` <small class="tag-ok">✓ abatido</small>`:""}`,x.valor])},
     {k:"merc",cor:"var(--k10)",t:"Mercado",n:0,v:F.mercado,lista:F.mercadoPartes.map(p=>[`Compra de ${mesNome(p.mes)}${p.tipo==="previsto"?" <small>ainda a comprar (previsto)</small>":""}`,p.valor])},
-    {k:"sem",cor:"var(--pix)",t:"Gastos da semana no cartão",n:0,v:F.gastos,lista:null}
+    {k:"sem",cor:"var(--pix)",t:"Gastos da semana no cartão",n:F.gastosLista.length,v:F.gastos,lista:F.gastosLista.map(g=>[`${dm(g.data)} · ${esc(g.nome)} ${g.pago?`<span class="falt ass">✓ paga</span>`:`<span class="falt perto">a pagar</span>`}`,g.valor])}
   ].filter(l=>l.v>0.004);
   const row=l=>{const resumo=`<i style="background:${l.cor}"></i><span>${l.t}${l.n?` <small>(${l.n})</small>`:""}</span><b>${brl(l.v)}</b>`;
     return l.lista&&l.lista.length?`<details class="fc-row" data-k="${l.k}"${fatAb.has(l.k)?" open":""}><summary>${resumo}</summary><div class="fc-lista">${l.lista.map(([n,v])=>`<div><span>${n}</span><b>${brl(v)}</b></div>`).join("")}</div></details>`:`<div class="fc-row fc-fixa">${resumo}</div>`;};
   $("fatCorpo").innerHTML=`<div class="card fat-comp">${stackBar(linhas.map(l=>({v:l.v,cor:l.cor,label:l.t})),"Composição da fatura")}<div class="fc-linhas">${linhas.map(row).join("")}</div>
-    ${F.gastos>0?`<p class="fc-nota">Os gastos da semana entram pelo mês em que foram lançados${F.aPagar>0?`; ${brl(F.aPagar)} ainda não foram pagos`:""}. O cartão fecha no dia ${R.diaFechamento}.</p>`:""}
+    ${F.gastos>0?`<p class="fc-nota">Os gastos da semana entram pelo mês em que foram lançados${F.aPagar>0?`; ${brl(F.aPagar)} ainda não foram pagos: ${F.gastosLista.filter(g=>!g.pago).map(g=>`${esc(g.nome)} (${dm(g.data)}, ${brl(g.valor)})`).join("; ")}`:""}. O cartão fecha no dia ${R.diaFechamento}.</p>`:""}
     ${F.abatido>0?`<p class="fc-nota">Já abatido (pago antecipado): <b>${brl(F.abatido)}</b> · falta pagar das contas no cartão: <b>${brl(r2(F.fixas+F.div-F.abatido))}</b>.</p>`:""}
     ${F.mercadoDuas?`<p class="fc-nota fc-alerta">⚠ Duas compras de mercado nesta fatura (uma foi feita depois do fechamento). A fatura anterior veio mais leve: a diferença precisa estar guardada.</p>`:""}</div>`+confCard(k,F.total);
 }
@@ -2533,7 +2537,7 @@ function renderPlanilhaContas(k){
   [["Despesas fixas","fixa"],["Gastos diversos","diversos"],["Investimento","investimento"]].forEach(([nome,t])=>{const g=cs.filter(c=>tipoDe(c)===t);if(!g.length)return;
     h+=`<tr class="grp"><td colspan="3">${nome}</td></tr>${g.map(linha).join("")}<tr class="sub"><td>Total ${nome.toLowerCase()}</td><td class="num">${brl(sum(g.map(c=>c.valor)))}</td><td></td></tr>`;});
   const itens=S.cartao.filter(it=>itemNoMes(it,k)>0).sort((a,b)=>itemNoMes(b,k)-itemNoMes(a,k));
-  const ro=(titulo,arr)=>arr.length?`<tr class="grp"><td colspan="3">${titulo}</td></tr>${arr.map(it=>`<tr class="ro"><td class="nm" data-ci="${esc(it.id)}">${esc(it.nome)}</td><td class="num">${brl(itemNoMes(it,k))}</td><td></td></tr>`).join("")}<tr class="sub"><td>Total</td><td class="num">${brl(sum(arr.map(it=>itemNoMes(it,k))))}</td><td></td></tr>`:"";
+  const ro=(titulo,arr)=>arr.length?`<tr class="grp"><td colspan="3">${titulo}</td></tr>${arr.map(it=>`<tr class="ro"><td class="nm" data-ci="${esc(it.id)}">${esc(it.nome)} ${chipParcela(it,k)}</td><td class="num">${brl(itemNoMes(it,k))}</td><td></td></tr>`).join("")}<tr class="sub"><td>Total</td><td class="num">${brl(sum(arr.map(it=>itemNoMes(it,k))))}</td><td></td></tr>`:"";
   h+=ro("💳 Assinaturas no cartão",itens.filter(Core.ehAssinatura))+ro("💳 Parcelas no cartão",itens.filter(it=>!Core.ehAssinatura(it)));
   h+=faturaPlanilha(k);
   const sb=sobra(k);h+=`<tr class="tot"><td>Sobra do mês</td><td class="num ${sb<0?"neg":""}">${brl(sb)}</td><td></td></tr></tbody></table></div>
@@ -2935,7 +2939,7 @@ function renderDesejos(){
     <span class="amt">${brl0(Number(d.preco)||0)}</span>${podeArrastar?`<button type="button" class="ds-grip" data-grip="${esc(d.id)}" aria-label="Arrastar ${esc(d.nome)} para mudar a prioridade (ou use as setas do teclado)">⋮⋮</button>`:""}</li>`;
   let h=vis.length?`<div class="card" style="padding:4px 12px;margin-top:12px"><ul class="list" id="dsUl">${vis.map(li).join("")}</ul></div>`:
     `<div class="card" style="margin-top:12px"><p style="margin:0 0 8px">${at.length?"Nenhum desejo de "+esc(ui.df)+".":"Anote aqui o que vocês querem comprar e quanto custa."}</p><p class="small muted" style="margin:0">Para os desejos do cartão, eu mostro em quantas vezes e a partir de quando cabem na meta. Os mais baratos podem sair do dinheiro da semana.</p></div>`;
-  h+=`<p class="sec-note">Arraste pela alça ⋮⋮ para mudar a prioridade: cada desejo do cartão ocupa a folga dos que vêm depois. "Ideal" é o plano que termina de pagar mais cedo sem passar da meta do cartão. Marque a bolinha quando comprar: o app já lança no cartão ou na semana que vocês escolherem.</p>`;
+  h+=`<p class="sec-note">Arraste pela alça ⋮⋮ para mudar a prioridade: cada desejo do cartão ocupa a folga dos que vêm depois. "Ideal" é o plano que termina de pagar mais cedo sem passar da meta do cartão. Marque a bolinha quando comprar: o desejo vai para "Já realizados". Nada é lançado no cartão, nas contas ou na semana; lance a compra onde ela for paga.</p>`;
   if(comp.length)h+=`<details class="enc"><summary>Já realizados (${comp.length})</summary><div class="card" style="padding:4px 12px"><ul class="list">${comp.map(d=>`<li><span class="ds-feito" aria-hidden="true">✓</span><div class="li-main"><div class="t">${esc(d.nome)}</div><div class="s">${esc(d.quem||"Os dois")}${d.compradoEm?` · ${dsDm(d.compradoEm)}/${d.compradoEm.slice(2,4)}`:""}${d.pagoCom?` · ${d.pagoCom==="semana"?"pela semana":"no cartão"}`:""}</div></div><button class="linkbtn" data-undo="${esc(d.id)}">Desfazer</button></li>`).join("")}</ul></div></details>`;
   $("dsLista").innerHTML=h;
 }
@@ -2943,7 +2947,7 @@ $("tab-desejos").addEventListener("click",async e=>{
   if(dsArrastou){dsArrastou=false;return;}
   const f=e.target.closest("[data-df]");if(f){ui.df=f.dataset.df;renderDesejos();return;}
   if(e.target.closest("[data-grip]"))return;
-  const ck=e.target.closest("[data-chk]");if(ck){abrirCompra(ck.dataset.chk);return;}
+  const ck=e.target.closest("[data-chk]");if(ck){marcarComprado(ck.dataset.chk);return;}
   const u=e.target.closest("[data-undo]");if(u){desfazerCompra(u.dataset.undo);return;}
   const it=e.target.closest("[data-ds]");if(it)abrirDesejo(it.dataset.ds);});
 
@@ -3000,7 +3004,10 @@ $("dsSimular").onclick=()=>{const d=S.desejos.find(x=>x.id===dsSel);if(!d)return
   const pt=document.querySelector('#sTipo button[data-v="parcela"]');if(pt)pt.click();
   $("sNome").value=d.nome;$("sValor").value=fmtInput(Number(d.preco)||0);$("sParc").value=String(p&&p.ideal?p.ideal.n:1);$("sInicio").value=p&&p.ideal?p.ideal.inicio:Core.primeiraParcela(S,ymd(new Date()));
   $("sValor").dispatchEvent(new Event("input",{bubbles:true}));setTimeout(()=>$("cartChart").scrollIntoView({block:"center",behavior:"smooth"}),120);};
-$("dsComprei").onclick=()=>{const id=dsSel;fechar("sheetDesejo");abrirCompra(id);};
+$("dsComprei").onclick=()=>{const id=dsSel;fechar("sheetDesejo");marcarComprado(id);};
+/* marcar como comprado: só registra na lista; não lança nada no cartão, nas contas nem na semana */
+async function marcarComprado(id){const d=S.desejos.find(x=>x.id===id);if(!d||d.status==="comprado")return;
+  await write(()=>aplicar([{t:"merge",col:"desejos",id,data:{status:"comprado",compradoEm:ymd(new Date())}}]),`${d.nome} marcado como comprado.`);}
 
 /* ---------- "Comprei": lança direto no cartão (escolhendo a fatura) ou na semana (escolhendo semana e mês) ---------- */
 const cp={id:null,origem:"cartao",n:1,forma:"cartao"};
