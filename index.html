@@ -1063,6 +1063,7 @@ dialog.sheet[open] .sheet-in{animation:nmSobe .24s cubic-bezier(.2,.8,.2,1)}
       <p class="small muted" id="gParcInfo" style="margin:8px 0 0"></p>
       <p class="vered" id="gParcVered" hidden></p>
     </div>
+    <div class="full" id="gOrcBox"><label>Sai do orçamento de</label><div class="chips" id="gOrc"></div><p class="small muted" id="gOrcInfo" style="margin:8px 0 0"></p></div>
     <div class="full" id="gPagoBox"><label class="check"><input type="checkbox" id="gPago"> Já paguei esse valor na fatura</label></div>
     <div class="full"><label>Categoria</label><div class="chips" id="gCats"></div>
       <select id="gCat" hidden><option>Mercado</option><option>Comer fora</option><option>Lazer</option><option>Farmácia</option><option>Transporte</option><option>Casa</option><option>Pets</option><option>Presentes e festas</option><option>Roupas e fardamento</option><option>Esporte e suplementos</option><option>Beleza e cuidados</option><option>Outros</option></select></div>
@@ -1932,8 +1933,22 @@ function renderForma(){
   $("gParcBox").hidden=!cartao;
   $("gParc").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.v==="parcelado")===ui.parc)));
   $("gParcDet").hidden=!parc;$("gPagoBox").hidden=!cartao||parc;
-  renderVezes();
+  renderVezes();renderOrc();
 }
+/* "Sai do orçamento de": a compra no cartão pode sair da semana ou das Contas de um mês escolhido */
+function renderOrc(){ui.orc=ui.orc||"sem";
+  const mostra=ui.forma==="cartao"&&!ui.parc&&!gEdit;$("gOrcBox").hidden=!mostra;if(!mostra){ui.orc="sem";return;}
+  const data=$("gData").value||ymd(new Date()),base=monthKey(parse(data)),ms=[0,1,2,3].map(i=>addMonths(base,i));
+  if(ui.orc!=="sem"&&!ms.includes(ui.orc))ms.push(ui.orc);
+  $("gOrc").innerHTML=`<button type="button" data-o="sem" aria-pressed="${ui.orc==="sem"}">Esta semana</button>`+ms.map(k=>`<button type="button" data-o="${k}" aria-pressed="${ui.orc===k}">${mesCurto(k)}</button>`).join("");
+  if(ui.orc==="sem"){$("gOrcInfo").innerHTML="Sai do dinheiro da semana. Fica <b>a pagar</b> até vocês marcarem que já pagaram na fatura.";return;}
+  const k=ui.orc,F=Core.primeiraParcela(S,data);
+  let s=`Vai para <b>Contas de ${mesNome(k)}</b> como gasto diverso no cartão e <b>não mexe no dinheiro da semana</b>. Pela data da compra, o banco cobra na fatura de <b>${mesNome(F)}</b>.`;
+  if(F>k&&!$("gPago").checked)s+=` Guarde o valor em ${mesCurto(k)} para essa fatura, ou abata agora.`;
+  if(F<k)s+=` ⚠ A fatura chega antes do mês do orçamento: em ${mesCurto(F)} vocês pagam um valor que só será descontado em ${mesCurto(k)}.`;
+  $("gOrcInfo").innerHTML=s;}
+$("gOrc").addEventListener("click",e=>{const b=e.target.closest("button[data-o]");if(!b)return;ui.orc=b.dataset.o;renderOrc();});
+["gData","gPago"].forEach(id=>$(id).addEventListener("change",renderOrc));
 /* botões de "em quantas vezes" e a frase que mostra o efeito antes de salvar */
 function renderVezes(){
   const n=parseInt($("gNVezes").value,10)||0;
@@ -3357,7 +3372,7 @@ function abrirGasto(id){
   ui.quem=g?(g.quem||ui.quem):(store.get("nm-quem")||ui.quem);
   ui.forma=g?formaDe(g):(store.get("nm-forma")==="pix"?"pix":"cartao");
   $("gPago").checked=g?!!g.pagoFatura:false;
-  ui.parc=g?Core.parcelado(g):false;$("gNVezes").value=g&&Core.parcelado(g)?g.parcelas:"";
+  ui.orc="sem";ui.parc=g?Core.parcelado(g):false;$("gNVezes").value=g&&Core.parcelado(g)?g.parcelas:"";
   primeiraManual=!!(g&&Core.parcelado(g));$("gPrimeira").value=g&&Core.parcelado(g)?(g.primeira||Core.primeiraParcela(S,g.data)):Core.primeiraParcela(S,$("gData").value);
   renderCats();renderQuem();renderForma();abrir("sheetGasto");setTimeout(()=>$("gValor").focus(),80);
 }
@@ -3367,6 +3382,16 @@ $("gAdd").onclick=async()=>{
   const parc=ui.forma==="cartao"&&ui.parc;const n=parc?parseInt($("gNVezes").value,10):0;const prim=$("gPrimeira").value;
   if(parc&&!(n>=2&&n<=48)){toast("Digite em quantas vezes (de 2 a 48).");$("gNVezes").focus();return;}
   if(parc&&!prim){toast("Escolha a fatura da primeira parcela.");$("gPrimeira").focus();return;}
+  if(!gEdit&&ui.forma==="cartao"&&!parc&&ui.orc&&ui.orc!=="sem"){
+    const k=ui.orc,F=Core.primeiraParcela(S,data),nome=$("gDesc").value.trim()||$("gCat").value;
+    let cid=`${k}-${slug(nome)}`;while(S.contas.some(c=>c.id===cid))cid=`${k}-${slug(nome)}-${Math.random().toString(36).slice(2,5)}`;
+    const dados={mes:k,nome,valor:r2(v),tipo:"diversos",noCartao:true,paga:false,ordem:60,dataCompra:data,categoria:$("gCat").value,quem:ui.quem,criado:Date.now()};
+    if(F!==k)dados.fatura=F;if($("gPago").checked)dados.quitada=ymd(new Date());
+    $("gAdd").disabled=true;
+    const ok=await write(()=>aplicar([{t:"set",col:"contas",id:cid,data:dados}]),`${nome} lançado em Contas de ${mesCurto(k)} (gasto diverso no cartão).`);
+    $("gAdd").disabled=false;
+    if(ok){store.set("nm-forma",ui.forma);store.set("nm-quem",ui.quem);fechar("sheetGasto");render();}
+    return;}
   const d={valor:r2(v),descricao:$("gDesc").value.trim(),categoria:$("gCat").value,quem:ui.quem,data,forma:ui.forma,pagoFatura:!parc&&ui.forma==="cartao"&&$("gPago").checked};
   if(parc){d.parcelas=n;d.primeira=prim;}
   const id=gEdit||newId("g"),cid="gp-"+id,ant=gEdit?(S.gastos.find(x=>x.id===gEdit)||{}):{};
