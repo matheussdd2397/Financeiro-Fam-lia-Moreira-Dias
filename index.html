@@ -865,6 +865,10 @@ dialog.sheet[open] .sheet-in{animation:nmSobe .24s cubic-bezier(.2,.8,.2,1)}
 .fcf-g .sobe b,.cf-hist .sobe{color:var(--warn)}
 .fcf-g .desce b,.cf-hist .desce{color:var(--amber)}
 .cf-res{background:var(--paper);border-radius:16px;padding:14px;font-size:.88rem;line-height:1.45}
+.cf-mes{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:8px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+.cf-mes>div{text-align:center;line-height:1.25}.cf-mes small{display:block;font-size:.74rem;color:var(--muted)}.cf-mes b{font-size:1.05rem}
+.cf-mes button{width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:1.2rem;line-height:1}
+.cf-outro{margin-top:8px;border:0;background:none;padding:0;font:inherit;font-size:.86rem;font-weight:700;color:var(--petrol);cursor:pointer;text-align:left}
 .cf-pdf{margin:0 0 14px;padding:12px;border:1px dashed color-mix(in srgb,var(--petrol) 45%,var(--line));border-radius:16px;background:color-mix(in srgb,var(--petrol) 6%,var(--surface))}
 .cf-pdf .btn{width:100%}.cf-pdf p{margin:8px 2px 0}.cf-pdf p.ok{color:var(--petrol);font-weight:600}.cf-pdf p.ruim{color:var(--warn);font-weight:600}
 .cf-it{margin-top:2px}.cf-it details{border:1px solid var(--line);border-radius:14px;margin-top:8px;background:var(--surface)}
@@ -1338,6 +1342,7 @@ dialog.sheet[open] .sheet-in{animation:nmSobe .24s cubic-bezier(.2,.8,.2,1)}
 <dialog class="sheet" id="sheetConf" aria-labelledby="cfTitulo"><div class="sheet-in">
   <div class="sheet-grip"></div>
   <div class="sheet-head"><h2 id="cfTitulo">Conferir com o banco</h2><button class="x" data-fechar="sheetConf" aria-label="Fechar">✕</button></div>
+  <div class="cf-mes" id="cfMesNav"><button type="button" data-cfmes="-1" aria-label="Fatura anterior">‹</button><div><small>Fatura a conferir</small><b id="cfMesLbl"></b></div><button type="button" data-cfmes="1" aria-label="Próxima fatura">›</button></div>
   <div class="cf-pdf"><button type="button" class="btn" id="cfPdfBtn">📄 Ler a fatura do banco (PDF)</button><input type="file" id="cfPdfIn" accept="application/pdf,.pdf" hidden>
     <p class="small muted" id="cfPdfInfo">O app lê o PDF da fatura do Santander, preenche os valores e mostra o que está diferente. O arquivo é lido aqui no aparelho e não é enviado para lugar nenhum.</p></div>
   <p class="small muted" style="margin:0 0 14px">Ou copie os valores do quadro <b>Resumo da Fatura</b> do banco. Só o primeiro é obrigatório.</p>
@@ -2491,8 +2496,8 @@ function cfHistorico(){
   $("cfHist").innerHTML=ms.length?`<h3 class="aj-h" style="margin-top:6px">Previsto x banco</h3><div class="cf-hist">${ms.slice(0,12).map(m=>{const x=confCalc(S.meses[m].faturaReal,Core.relatorio(S,m,new Date()).fatura.total),ok=Math.abs(x.dif)<=1;
     return `<div><span>${mesCurto(m)}</span><span class="num">${brl0(x.previsto)}</span><span class="num">${brl0(x.compras)}</span><b class="num ${ok?"":x.dif>0?"sobe":"desce"}">${ok?"✓":(x.dif>0?"+":"−")+brl0(Math.abs(x.dif))}</b></div>`;}).join("")}</div><p class="sec-note">Mês · previsto pelo app · despesas no banco · diferença.</p>`:"";
 }
-function abrirConf(k){cfK=k;const d=(S.meses[k]||{}).faturaReal||{};
-  $("cfTitulo").textContent=`Conferir a fatura de ${mesCurto(k)}`;
+function abrirConf(k){cfK=k;cfPdfR=null;const d=(S.meses[k]||{}).faturaReal||{};
+  $("cfTitulo").textContent=`Conferir a fatura de ${mesCurto(k)}`;$("cfMesLbl").textContent=mesNome(k);
   [["cfCompras","compras"],["cfSaldoAnt","saldoAnt"],["cfPag","pagamentos"],["cfAPagar","aPagar"]].forEach(([id,c])=>{$(id).value=d[c]!=null?fmtInput(d[c]):"";});
   $("cfApagar").hidden=!(S.meses[k]||{}).faturaReal;cfPdf=d.pdf||null;$("cfPdfInfo").className="small muted";
   $("cfPdfInfo").innerHTML=d.pdf?`📄 Esta conferência foi feita com o PDF (vencimento ${d.pdf.venc.split("-").reverse().join("/")}). Leia de novo se quiser atualizar.`:"O app lê o PDF da fatura do Santander, preenche os valores e mostra o que está diferente. O arquivo é lido aqui no aparelho e não é enviado para lugar nenhum.";
@@ -2546,7 +2551,7 @@ function parseFaturaSantander(paginas){
 }
 
 
-let cfPdf=null;
+let cfPdf=null,cfPdfR=null;
 const PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
 let pdfLib=null;
 function carregaPdfJs(){if(pdfLib)return Promise.resolve(pdfLib);
@@ -2590,16 +2595,25 @@ $("cfPdfIn").addEventListener("change",async e=>{const f=e.target.files&&e.targe
   const info=$("cfPdfInfo");info.className="small muted";info.textContent="Lendo a fatura…";$("cfPdfBtn").disabled=true;
   try{const R=await lerPdf(f);
     if(!R.resumo.vencimento||(R.totDesp==null&&R.resumo.saldo==null)){info.className="small ruim";info.textContent="Não reconheci esta fatura. Use o PDF da fatura do cartão Santander, ou digite os valores abaixo.";return;}
-    const k=R.resumo.vencimento.slice(0,7),trocou=k!==cfK;cfK=k;$("cfTitulo").textContent=`Conferir a fatura de ${mesCurto(k)}`;
+    cfPdfR=R;cfAplicaPdf();}
+  catch(err){info.className="small ruim";info.textContent=err&&err.message==="cancelado"?"Leitura cancelada.":(err&&/internet/.test(err.message)?err.message:"Não consegui ler este PDF. Confira se é a fatura do cartão ou digite os valores abaixo.");}
+  finally{$("cfPdfBtn").disabled=false;}});
+/* aplica o PDF lido à fatura escolhida no seletor de mês */
+function cfAplicaPdf(){const R=cfPdfR;if(!R)return;const k=cfK,kp=R.resumo.vencimento.slice(0,7),info=$("cfPdfInfo");
     const Rr=R.resumo,pg=r2((Rr.pagamentos||0)+(Rr.creditos||0));
     $("cfCompras").value=R.totDesp!=null?fmtInput(R.totDesp):"";$("cfSaldoAnt").value=Rr.saldoAnt!=null?fmtInput(Rr.saldoAnt):"";
     $("cfPag").value=Rr.pagamentos!=null?fmtInput(pg):"";$("cfAPagar").value=Rr.saldo!=null?fmtInput(Rr.saldo):"";
     const X=cfCruzar(k,R);cfPdf={venc:Rr.vencimento,lidos:R.itens.filter(i=>i.tipo!=="credito"&&i.valor>0).length,soma:R.somaDesp,confere:R.confere,...X};
     info.className="small ok";
-    info.innerHTML=`✓ Fatura com vencimento em ${Rr.vencimento.split("-").reverse().join("/")} (fatura de ${mesNome(k)}): ${cfPdf.lidos} lançamentos lidos${R.confere?", e a soma bate com o total do banco.":`. A soma dos lançamentos (${brl(R.somaDesp)}) não bateu com o total do banco; os totais foram copiados do resumo.`}${trocou?" Abri a conferência deste mês.":""}`;
+    info.className=kp===k?"small ok":"small ruim";
+    info.innerHTML=`${kp===k?"✓ ":"⚠ "}PDF com vencimento em ${Rr.vencimento.split("-").reverse().join("/")} (fatura de ${mesNome(kp)}): ${cfPdf.lidos} lançamentos lidos${R.confere?", e a soma bate com o total do banco.":`. A soma dos lançamentos (${brl(R.somaDesp)}) não bateu com o total do banco; os totais foram copiados do resumo.`}`
+      +(kp===k?` Comparando com a fatura de ${mesNome(k)} do app.`:`<br>Você está conferindo a fatura de <b>${mesNome(k)}</b>; o app compara o PDF com ela.<button type="button" class="cf-outro" data-cfir="${kp}">Conferir com a fatura de ${mesNome(kp)} ›</button>`);
     $("cfApagar").hidden=!(S.meses[k]||{}).faturaReal;cfAjAbrir();cfAtualiza();cfRenderItens();}
-  catch(err){info.className="small ruim";info.textContent=err&&err.message==="cancelado"?"Leitura cancelada.":(err&&/internet/.test(err.message)?err.message:"Não consegui ler este PDF. Confira se é a fatura do cartão ou digite os valores abaixo.");}
-  finally{$("cfPdfBtn").disabled=false;}});
+/* trocar o mês da fatura: se já há PDF lido, compara o mesmo PDF com o novo mês; senão abre a conferência salva daquele mês */
+function cfIrMes(k){if(cfPdfR){cfK=k;$("cfTitulo").textContent=`Conferir a fatura de ${mesCurto(k)}`;$("cfMesLbl").textContent=mesNome(k);cfAplicaPdf();cfHistorico();}
+  else abrirConf(k);}
+$("cfMesNav").addEventListener("click",e=>{const b=e.target.closest("[data-cfmes]");if(b)cfIrMes(addMonths(cfK,Number(b.dataset.cfmes)));});
+$("cfPdfInfo").addEventListener("click",e=>{const b=e.target.closest("[data-cfir]");if(b)cfIrMes(b.dataset.cfir);});
 /* ===== Ajuste da fatura (defasagem): positivo quando o banco cobra a mais, negativo quando cobra a menos ===== */
 const ajId=k=>`${k}-defasagem-do-cartao`;
 const ajConta=k=>S.contas.find(c=>c.id===ajId(k))||S.contas.find(c=>c.noCartao&&slug(c.nome||"")==="defasagem-do-cartao"&&(c.fatura||c.mes)===k);
