@@ -1876,7 +1876,8 @@ function relatorio(D,k,hojeIn){
   const projecao=(parcial&&decorr>=7&&decorr<diasPer)?total/decorr*diasPer:null;
   const agr=(arr,f)=>{const m=new Map();arr.forEach(g=>{const key=f(g);m.set(key,(m.get(key)||0)+g.valor);});
     return [...m.entries()].map(([nome,valor])=>({nome,valor:r2(valor),pct:total?valor/total:0})).sort((a,b)=>b.valor-a.valor);};
-  const noCartao=gs.filter(g=>formaDe(g)==="cartao"),noPix=gs.filter(g=>formaDe(g)==="pix");
+  /* gasto da semana no cartão entra na fatura pela data da compra, como o banco: até o dia do fechamento, na fatura do mês seguinte; depois, na outra */
+  const noCartao=D.gastos.filter(g=>formaDe(g)==="cartao"&&!parcelado(g)&&g.data&&primeiraParcela(D,g.data)===k),noPix=gs.filter(g=>formaDe(g)==="pix");
   const itens=D.cartao.map(it=>({nome:it.nome,valor:itemNoMes(it,k),info:infoParcela(it,k)})).filter(x=>x.valor>0).sort((a,b)=>b.valor-a.valor);
   const csm=contasMes(D,k);
   const noCart=contasDaFatura(D,k).map(c=>({id:c.id,nome:c.nome,valor:c.valor,paga:!!c.paga,tipo:tipoDe(c),mes:c.mes,abatido:!!c.quitada}));
@@ -2445,7 +2446,7 @@ function renderFaturaMes(){
   const row=l=>{const resumo=`<i style="background:${l.cor}"></i><span>${l.t}${l.n?` <small>(${l.n})</small>`:""}</span><b>${brl(l.v)}</b>`;
     return l.lista&&l.lista.length?`<details class="fc-row" data-k="${l.k}"${fatAb.has(l.k)?" open":""}><summary>${resumo}</summary><div class="fc-lista">${l.lista.map(([n,v])=>`<div><span>${n}</span><b>${brl(v)}</b></div>`).join("")}</div></details>`:`<div class="fc-row fc-fixa">${resumo}</div>`;};
   $("fatCorpo").innerHTML=`<div class="card fat-comp">${stackBar(linhas.map(l=>({v:l.v,cor:l.cor,label:l.t})),"Composição da fatura")}<div class="fc-linhas">${linhas.map(row).join("")}${F.pagoAntes>0?`<div class="fc-row fc-fixa fc-menos"><i></i><span>Já pago adiantado</span><b>− ${brl(F.pagoAntes)}</b></div><div class="fc-row fc-fixa fc-tot"><i></i><span>Fatura</span><b>${brl(F.restante)}</b></div>`:""}</div>
-    ${F.gastos>0?`<p class="fc-nota">Os gastos da semana entram pelo mês em que foram lançados${F.aPagar>0?`; ${brl(F.aPagar)} ainda não foram pagos: ${F.gastosLista.filter(g=>!g.pago).map(g=>`${esc(g.nome)} (${dm(g.data)}, ${brl(g.valor)})`).join("; ")}`:""}. O cartão fecha no dia ${R.diaFechamento}.</p>`:""}
+    ${F.gastos>0?`<p class="fc-nota">Os gastos da semana entram pela data da compra: até o dia ${R.diaFechamento} vão para a fatura do mês seguinte, como no banco${F.aPagar>0?`; ${brl(F.aPagar)} ainda não foram pagos: ${F.gastosLista.filter(g=>!g.pago).map(g=>`${esc(g.nome)} (${dm(g.data)}, ${brl(g.valor)})`).join("; ")}`:""}.</p>`:""}
     
     ${F.mercadoDuas?`<p class="fc-nota fc-alerta">⚠ Duas compras de mercado nesta fatura (uma foi feita depois do fechamento). A fatura anterior veio mais leve: a diferença precisa estar guardada.</p>`:""}</div>`+confCard(k,F.total);
 }
@@ -2483,7 +2484,7 @@ function cfAtualizaRes(){
   box.innerHTML=`<div class="cf-l"><span>Previsto pelo app</span><b>${brl(x.previsto)}</b></div><div class="cf-l"><span>Despesas no banco</span><b>${brl(x.compras)}</b></div><div class="cf-l tot"><span>Diferença</span><b>${ok?"R$ 0,00":(x.dif>0?"+":"−")+brl(Math.abs(x.dif))}</b></div>
     <p>${confTxt(x)} ${ok?"":x.dif>0?"O mais comum: compras ou parcelas que não foram lançadas no app.":"O mais comum: um item do app que não foi cobrado nesta fatura ou caiu em outra."}</p>
     ${x.aPagar!=null?`<div class="cf-l"><span>Pago antecipado no mês</span><b>${brl(x.antecipado)}</b></div><div class="cf-l tot"><span>A pagar</span><b>${brl(x.aPagar)}</b></div>${x.difBanco!=null?`<p>${Math.abs(x.difBanco)<=1?"✓ Igual ao total a pagar do banco.":`O banco mostra ${brl(d.aPagar)} (${brl(Math.abs(x.difBanco))} de diferença: confira créditos e estornos).`}</p>`:""}`:(d.pagamentos!=null||d.saldoAnt!=null?`<p>Para calcular o "a pagar", preencha o saldo anterior e o total de pagamentos.</p>`:"")}
-    ${ok?"":`<p class="muted">Lembrete: os gastos da semana entram no app pelo mês em que foram feitos, e o banco cobra os de dia 27 a 26. Parte da diferença pode vir daí.</p>`}`;
+    ${ok?"":`<p class="muted">Se o banco fechou a fatura um ou dois dias antes do dia ${Core.diaFechamento(S)}, as compras desses dias aparecem em faturas diferentes no app e no banco.</p>`}`;
 }
 function cfHistorico(){
   const ms=Object.keys(S.meses).filter(m=>(S.meses[m]||{}).faturaReal).sort().reverse();
