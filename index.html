@@ -869,6 +869,26 @@ dialog.sheet[open] .sheet-in{animation:nmSobe .24s cubic-bezier(.2,.8,.2,1)}
 .cf-mes>div{text-align:center;line-height:1.25}.cf-mes small{display:block;font-size:.74rem;color:var(--muted)}.cf-mes b{font-size:1.05rem}
 .cf-mes button{width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:1.2rem;line-height:1}
 .cf-outro{margin-top:8px;border:0;background:none;padding:0;font:inherit;font-size:.86rem;font-weight:700;color:var(--petrol);cursor:pointer;text-align:left}
+.cf-2{display:grid;grid-template-columns:1fr;gap:10px}@media(min-width:520px){.cf-2{grid-template-columns:1fr 1fr}}
+.cf-lado{background:color-mix(in srgb,var(--surface) 70%,transparent);border-radius:12px;padding:8px 10px}
+.cf-lado h4{margin:0 0 4px;font-size:.8rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.cf-det{display:block;font-size:.74rem;color:var(--muted);margin:-2px 0 2px}
+.cf-dif{margin-top:10px;font-size:1rem}.cf-dif small{display:block;font-weight:400;font-size:.72rem;color:var(--muted)}
+.cf-res-pdf{display:block;font-weight:400;color:var(--muted);margin-top:2px}
+.cf-h4{margin:14px 2px 2px;font-size:.92rem}
+.cf-it .ok summary b{color:var(--petrol)}
+.cf-pg{background:var(--paper);border-radius:12px;padding:6px 12px;margin-top:6px;font-size:.86rem}.cf-pg small{color:var(--muted);font-size:.72rem}
+.cf-sug{margin-top:6px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.cf-sug-acoes{display:flex;gap:8px;margin:6px 0}.cf-mini{border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:5px 12px;font:inherit;font-size:.78rem;font-weight:700;color:var(--ink)}
+.cf-sug-it{display:flex;align-items:flex-start;gap:10px;padding:8px 2px;border-top:1px solid var(--line);font-size:.84rem;margin:0;font-weight:400;color:var(--ink)}
+.cf-sug-it input{flex:0 0 20px;width:20px;height:20px;margin:1px 0 0}.cf-sug-it span{flex:1}
+.cf-sug-lista summary{cursor:pointer;font-size:.86rem;font-weight:700;color:var(--petrol);padding:6px 2px}
+.cf-x{flex:0 0 auto;border:0;background:none;color:var(--muted);font-size:1rem;padding:0 4px;cursor:pointer}
+.cf-def{padding:14px;border:2px solid var(--petrol);border-radius:16px;background:var(--petrol-soft)}
+.cf-def .ent b{color:var(--petrol)}.cf-def .sai b{color:var(--warn)}
+.cf-def-acoes{display:grid;gap:8px;margin-top:12px}
+.cf-hist .cf-hh{font-size:.72rem;color:var(--muted)}
+.pill.ent{background:var(--petrol-soft);color:var(--petrol)}.amt.pos{color:var(--petrol)}
 .cf-pdf{margin:0 0 14px;padding:12px;border:1px dashed color-mix(in srgb,var(--petrol) 45%,var(--line));border-radius:16px;background:color-mix(in srgb,var(--petrol) 6%,var(--surface))}
 .cf-pdf .btn{width:100%}.cf-pdf p{margin:8px 2px 0}.cf-pdf p.ok{color:var(--petrol);font-weight:600}.cf-pdf p.ruim{color:var(--warn);font-weight:600}
 .cf-it{margin-top:2px}.cf-it details{border:1px solid var(--line);border-radius:14px;margin-top:8px;background:var(--surface)}
@@ -1344,20 +1364,16 @@ dialog.sheet[open] .sheet-in{animation:nmSobe .24s cubic-bezier(.2,.8,.2,1)}
   <div class="sheet-head"><h2 id="cfTitulo">Conferir com o banco</h2><button class="x" data-fechar="sheetConf" aria-label="Fechar">✕</button></div>
   <div class="cf-mes" id="cfMesNav"><button type="button" data-cfmes="-1" aria-label="Fatura anterior">‹</button><div><small>Fatura a conferir</small><b id="cfMesLbl"></b></div><button type="button" data-cfmes="1" aria-label="Próxima fatura">›</button></div>
   <div class="cf-pdf"><button type="button" class="btn" id="cfPdfBtn">📄 Ler a fatura do banco (PDF)</button><input type="file" id="cfPdfIn" accept="application/pdf,.pdf" hidden>
-    <p class="small muted" id="cfPdfInfo">O app lê o PDF da fatura do Santander, preenche os valores e mostra o que está diferente. O arquivo é lido aqui no aparelho e não é enviado para lugar nenhum.</p></div>
-  <p class="small muted" style="margin:0 0 14px">Ou copie os valores do quadro <b>Resumo da Fatura</b> do banco. Só o primeiro é obrigatório.</p>
+    <p class="small muted" id="cfPdfInfo">O app lê o PDF da fatura do Santander, preenche o Resumo da Fatura e confere item a item. O arquivo é lido aqui no aparelho e não é enviado para lugar nenhum.</p></div>
+  <p class="small muted" style="margin:0 0 14px">Sem o PDF? Copie os valores do quadro <b>Resumo da Fatura</b> do banco. O que decide a conferência é o <b>total a pagar</b>; sem ele, o app calcula saldo anterior + despesas − pagamentos.</p>
   <div class="grid">
-    <div class="full"><label for="cfCompras">Total de despesas (Brasil + exterior)</label><input id="cfCompras" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
+    <div class="full"><label for="cfCompras">Total de despesas do período (Brasil + exterior)</label><input id="cfCompras" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
     <div class="m2"><label for="cfSaldoAnt">Saldo anterior</label><input id="cfSaldoAnt" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
-    <div class="m2"><label for="cfPag">Total de pagamentos</label><input id="cfPag" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
+    <div class="m2"><label for="cfPag">Pagamentos e créditos</label><input id="cfPag" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
     <div class="full"><label for="cfAPagar">Total a pagar (saldo desta fatura)</label><input id="cfAPagar" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
     <div class="full"><div class="cf-res" id="cfRes" aria-live="polite"></div></div>
     <div class="full" id="cfItens"></div>
-    <div class="full cf-aj" id="cfAj"><b>Ajuste da fatura (defasagem)</b>
-      <p class="small muted" id="cfAjInfo"></p>
-      <div class="seg segmini" id="cfAjSinal" role="group" aria-label="Sentido do ajuste"><button type="button" data-v="mais" aria-pressed="true">Banco cobrou a mais</button><button type="button" data-v="menos" aria-pressed="false">Banco cobrou a menos</button></div>
-      <div class="cf-aj-row"><input id="cfAjValor" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Valor do ajuste"><button type="button" class="btn" id="cfAjSalvar">Lançar ajuste</button></div>
-      <button type="button" class="cf-aj-dif" id="cfAjDif" hidden></button></div>
+    <div class="full cf-def" id="cfDef" hidden></div>
     <div class="full"><button class="btn" id="cfSalvar" style="width:100%">Salvar conferência</button></div>
     <div class="full"><button class="btn ghost danger" id="cfApagar" style="width:100%" hidden>Apagar conferência</button></div>
     <div class="full" id="cfHist"></div>
@@ -1532,7 +1548,9 @@ const brl0=v=>(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL",max
 const dm=s=>`${s.slice(8,10)}/${s.slice(5,7)}`;
 
 const tipoDe=c=>(c.tipo==="diversos"||c.tipo==="investimento")?c.tipo:"fixa";
-const formaDe=g=>g.forma==="pix"?"pix":"cartao";
+const formaDe=g=>g.tipo==="defasagem"?"ajuste":(g.forma==="pix"?"pix":"cartao");
+/* defasagem da conferência: entrada soma no saldo da semana, saída desconta (o valor gravado é sempre positivo) */
+const valorSemana=g=>g.tipo==="defasagem"&&g.sentido==="entrada"?-(Number(g.valor)||0):(Number(g.valor)||0);
 /* compra parcelada no cartão: não gasta o orçamento da semana; as parcelas entram na fatura dos meses seguintes */
 const parcelado=g=>(Number(g.parcelas)||0)>1;
 
@@ -1586,7 +1604,7 @@ function gorduraSemana(D,k){const g=(D.config||{}).gordura,cfg=g==null?{valor:50
 function cotaSemanal(D,k){const o=orcamento(D,k);if(o==null)return null;return Math.max(0,o/weeksOfMonth(k).length-gorduraSemana(D,k));}
 function semana(D,mon){
   const k=monthOfWeek(mon);const o=orcamento(D,k);const n=weeksOfMonth(k).length;
-  return {k,cota:o==null?null:cotaSemanal(D,k),gordura:gorduraSemana(D,k),gasto:sum(gastosEntre(D,ymd(mon),ymd(addDays(mon,6))).filter(g=>!parcelado(g)).map(g=>g.valor)),n,idx:weeksOfMonth(k).findIndex(w=>ymd(w)===ymd(mon))+1};
+  return {k,cota:o==null?null:cotaSemanal(D,k),gordura:gorduraSemana(D,k),gasto:sum(gastosEntre(D,ymd(mon),ymd(addDays(mon,6))).filter(g=>!parcelado(g)).map(valorSemana)),n,idx:weeksOfMonth(k).findIndex(w=>ymd(w)===ymd(mon))+1};
 }
 function saldoAte(D,mon){
   const st=inicioControle(D);
@@ -1596,7 +1614,7 @@ function saldoAte(D,mon){
   return res;
 }
 function periodoMes(k){const ws=weeksOfMonth(k);return {ws,de:ws[0],ate:addDays(ws[ws.length-1],6)};}
-const gastosDoMes=(D,k)=>{const p=periodoMes(k);return gastosEntre(D,ymd(p.de),ymd(p.ate)).filter(g=>!parcelado(g));};
+const gastosDoMes=(D,k)=>{const p=periodoMes(k);return gastosEntre(D,ymd(p.de),ymd(p.ate)).filter(g=>!parcelado(g)&&g.tipo!=="defasagem");};
 const parceladasDoMes=(D,k)=>{const p=periodoMes(k);return gastosEntre(D,ymd(p.de),ymd(p.ate)).filter(parcelado);};
 /* mês da primeira parcela: compra até o dia de fechamento cai na fatura que vence no mês seguinte; depois dele, na seguinte */
 /* dia em que a fatura do cartão fecha (padrão 26): compra até esse dia, inclusive, entra na fatura que vence no mês seguinte */
@@ -1882,7 +1900,7 @@ function relatorio(D,k,hojeIn){
   const agr=(arr,f)=>{const m=new Map();arr.forEach(g=>{const key=f(g);m.set(key,(m.get(key)||0)+g.valor);});
     return [...m.entries()].map(([nome,valor])=>({nome,valor:r2(valor),pct:total?valor/total:0})).sort((a,b)=>b.valor-a.valor);};
   /* gasto da semana no cartão entra na fatura pela data da compra, como o banco: até o dia do fechamento, na fatura do mês seguinte; depois, na outra */
-  const noCartao=D.gastos.filter(g=>formaDe(g)==="cartao"&&!parcelado(g)&&g.data&&primeiraParcela(D,g.data)===k),noPix=gs.filter(g=>formaDe(g)==="pix");
+  const noCartao=D.gastos.filter(g=>formaDe(g)==="cartao"&&!parcelado(g)&&g.data&&(g.fatura||primeiraParcela(D,g.data))===k),noPix=gs.filter(g=>formaDe(g)==="pix");
   const itens=D.cartao.map(it=>({nome:it.nome,valor:itemNoMes(it,k),info:infoParcela(it,k)})).filter(x=>x.valor>0).sort((a,b)=>b.valor-a.valor);
   const csm=contasMes(D,k);
   const noCart=contasDaFatura(D,k).map(c=>({id:c.id,nome:c.nome,valor:c.valor,paga:!!c.paga,tipo:tipoDe(c),mes:c.mes,abatido:!!c.quitada}));
@@ -1891,7 +1909,9 @@ function relatorio(D,k,hojeIn){
   const aPagar=r2(sum(noCartao.filter(g=>!g.pagoFatura).map(g=>g.valor)));
   const merc=mercadoNaFatura(D,k,ymd(hoje));
   const abatido=r2(sum(noCart.filter(x=>x.abatido).map(x=>x.valor)));
-  const fat={abatido,parcelas,fixas,div:divCartao,mercado:merc.total,mercadoPartes:merc.partes,mercadoDuas:merc.duas,gastos:gastosCartao,total:r2(parcelas+fixas+divCartao+merc.total+gastosCartao),aPagar,pagoAntes:r2(abatido+gastosCartao-aPagar),restante:r2(parcelas+fixas+divCartao+merc.total+aPagar-abatido),itens,fixasLista,divLista,gastosLista:noCartao.map(g=>({id:g.id,nome:g.descricao||g.categoria||"Gasto",valor:g.valor,data:g.data,quem:g.quem||"",pago:!!g.pagoFatura})).sort((a,b)=>(a.pago-b.pago)||String(a.data).localeCompare(String(b.data)))};
+  /* defasagens lançadas pela conferência desta fatura: saída aumenta, entrada diminui */
+  const defs=D.gastos.filter(g=>g.tipo==="defasagem"&&g.fatura===k),ajDef=r2(sum(defs.map(g=>g.sentido==="entrada"?-(Number(g.valor)||0):(Number(g.valor)||0))));
+  const fat={abatido,defasagem:ajDef,parcelas,fixas,div:divCartao,mercado:merc.total,mercadoPartes:merc.partes,mercadoDuas:merc.duas,gastos:gastosCartao,total:r2(parcelas+fixas+divCartao+merc.total+gastosCartao+ajDef),aPagar,pagoAntes:r2(abatido+gastosCartao-aPagar),restante:r2(parcelas+fixas+divCartao+merc.total+aPagar-abatido+ajDef),itens,fixasLista,divLista,gastosLista:noCartao.map(g=>({id:g.id,nome:g.descricao||g.categoria||"Gasto",valor:g.valor,data:g.data,quem:g.quem||"",pago:!!g.pagoFatura})).sort((a,b)=>(a.pago-b.pago)||String(a.data).localeCompare(String(b.data)))};
   const contas={qtd:csm.length,pagas:csm.filter(c=>c.paga).length,total:r2(sum(csm.map(c=>c.valor))),pago:r2(sum(csm.filter(c=>c.paga).map(c=>c.valor))),
     pendentes:csm.filter(c=>!c.paga).sort((a,b)=>b.valor-a.valor).map(c=>({nome:c.nome,valor:c.valor,noCartao:!!c.noCartao,tipo:tipoDe(c)}))};
   const q=quebraMes(D,k);const M=metasDe(D);
@@ -1940,7 +1960,7 @@ function resumoTexto(R){
   return L.join("\n");
 }
 return {pad,ymd,parse,addDays,monthKey,mondayOf,monthOfWeek,addMonths,diffMonths,weeksOfMonth,sum,r2,slug,MESES,MABR,mesNome,mesCurto,brl,brl0,dm,
-  tipoDe,formaDe,parcelado,itemNoMes,infoParcela,valorRestante,ultimoMes,contasMes,cartaoItens,ehAssinatura,assinaturasMes,parcelasMes,contasNoCartao,contasCartaoFixas,contasCartaoOutras,faturaDe,contasDaFatura,guardarFaturas,fatura,salario,salarioRef,saidaMes,sobra,orcamento,gastosEntre,inicioControle,
+  tipoDe,formaDe,valorSemana,parcelado,itemNoMes,infoParcela,valorRestante,ultimoMes,contasMes,cartaoItens,ehAssinatura,assinaturasMes,parcelasMes,contasNoCartao,contasCartaoFixas,contasCartaoOutras,faturaDe,contasDaFatura,guardarFaturas,fatura,salario,salarioRef,saidaMes,sobra,orcamento,gastosEntre,inicioControle,
   metasPatrimonio,liberado,extraParaInvestir,custoVida,janelaCompra,planoDesejos,OPC_VEZES,TIPOS_INV,KINDS_PROV,modoDe,moedaDe,cambioMedio,posicao,carteira,MERCADOS_PADRAO,mercadosDe,prodKey,CATS_COMPRAS,categoriaDe,tamanhoDe,baseKey,qtdItem,totalItem,descItem,precoEfetivo,COR_CAT,corCat,itensCompra,historicoCompras,ultimoPreco,mesAnteriorComItens,comprasFim,mercadoNoCartao,contaMercado,ehContaMercado,mercadoDoMes,mercadoNaFatura,antFinalizado,resumoCompras,serieCompras,gorduraSemana,cotaSemanal,salarioBase,folgaCartao,capacidade,quandoCabe,inicioComFolga,opcaoConfortavel,veredito,semana,saldoAte,periodoMes,gastosDoMes,parceladasDoMes,diaFechamento,primeiraParcela,SERIES,METAS_PADRAO,metasDe,quebraMes,relatorio,resumoTexto};
 })();
 
@@ -2169,8 +2189,11 @@ function renderSemana(){renderEnvelopes();
     return `<button data-w="${ymd(w)}" class="${ymd(w)===ymd(mon)?"cur":""} ${x.saldo<0?"neg":""}">Semana ${i+1}<b class="num">${val}</b><i style="--p:${p}%"></i></button>`;}).join("");
   const gs=gastosEntre(ymd(mon),ymd(addDays(mon,6))).sort((a,b)=>b.data.localeCompare(a.data)||(b.criado||0)-(a.criado||0));
   const dia=gs.filter(g=>!Core.parcelado(g)),npc=gs.length-dia.length;
-  $("semTotal").textContent=[dia.length?`${plural(dia.length,"lançamento","lançamentos")}, ${brl(sum(dia.map(g=>g.valor)))}`:"",npc?plural(npc,"parcelada","parceladas"):""].filter(Boolean).join(" · ");
+  $("semTotal").textContent=[dia.length?`${plural(dia.length,"lançamento","lançamentos")}, ${brl(sum(dia.map(Core.valorSemana)))}`:"",npc?plural(npc,"parcelada","parceladas"):""].filter(Boolean).join(" · ");
   $("semLista").innerHTML=gs.length?gs.map(g=>{const f=formaDe(g),pc=Core.parcelado(g);
+    if(g.tipo==="defasagem"){const ent=g.sentido==="entrada";return `<li class="tap li-def" data-g="${esc(g.id)}"><span class="ico" aria-hidden="true">${ent?"↩️":"🧾"}</span>
+      <div class="li-main"><div class="t">${esc(g.descricao||"Defasagem")}<span class="pill ${ent?"ent":"unpaid"}">${ent?"Entrada":"Saída"}</span></div><div class="s">Conferência da fatura, dia ${Number(g.data.slice(8))}</div></div>
+      <span class="amt ${ent?"pos":""}">${ent?"+":"−"} ${brl(g.valor)}</span><span class="chk-vazio"></span></li>`;}
     const pill=pc?`<span class="pill card">${g.parcelas}x</span>`:(f==="pix"?`<span class="pill pix">Pix</span>`:(g.pagoFatura?`<span class="pill">fatura paga</span>`:`<span class="pill unpaid">na fatura</span>`));
     const sub=`${esc(g.categoria)}, ${esc(g.quem||"")}, dia ${Number(g.data.slice(8))}`+(pc?` · ${g.parcelas}x de ${brl(g.valor/g.parcelas)} a partir de ${mesCurto(g.primeira||Core.primeiraParcela(S,g.data))}`:"");
     return `<li class="tap" data-g="${esc(g.id)}"><span class="ico" aria-hidden="true">${CAT_ICO[g.categoria]||"✨"}</span>
@@ -2450,7 +2473,7 @@ function renderFaturaMes(){
   ].filter(l=>l.v>0.004);
   const row=l=>{const resumo=`<i style="background:${l.cor}"></i><span>${l.t}${l.n?` <small>(${l.n})</small>`:""}</span><b>${brl(l.v)}</b>`;
     return l.lista&&l.lista.length?`<details class="fc-row" data-k="${l.k}"${fatAb.has(l.k)?" open":""}><summary>${resumo}</summary><div class="fc-lista">${l.lista.map(([n,v])=>`<div><span>${n}</span><b>${brl(v)}</b></div>`).join("")}</div></details>`:`<div class="fc-row fc-fixa">${resumo}</div>`;};
-  $("fatCorpo").innerHTML=`<div class="card fat-comp">${stackBar(linhas.map(l=>({v:l.v,cor:l.cor,label:l.t})),"Composição da fatura")}<div class="fc-linhas">${linhas.map(row).join("")}${F.pagoAntes>0?`<div class="fc-row fc-fixa fc-menos"><i></i><span>Já pago adiantado</span><b>− ${brl(F.pagoAntes)}</b></div><div class="fc-row fc-fixa fc-tot"><i></i><span>Fatura</span><b>${brl(F.restante)}</b></div>`:""}</div>
+  $("fatCorpo").innerHTML=`<div class="card fat-comp">${stackBar(linhas.map(l=>({v:l.v,cor:l.cor,label:l.t})),"Composição da fatura")}<div class="fc-linhas">${linhas.map(row).join("")}${F.defasagem?`<div class="fc-row fc-fixa fc-menos"><i></i><span>Defasagem da conferência</span><b>${F.defasagem>0?"+ ":"− "}${brl(Math.abs(F.defasagem))}</b></div>`:""}${F.pagoAntes>0?`<div class="fc-row fc-fixa fc-menos"><i></i><span>Já pago adiantado</span><b>− ${brl(F.pagoAntes)}</b></div><div class="fc-row fc-fixa fc-tot"><i></i><span>Fatura</span><b>${brl(F.restante)}</b></div>`:""}</div>
     ${F.gastos>0?`<p class="fc-nota">Os gastos da semana entram pela data da compra: até o dia ${R.diaFechamento} vão para a fatura do mês seguinte, como no banco${F.aPagar>0?`; ${brl(F.aPagar)} ainda não foram pagos: ${F.gastosLista.filter(g=>!g.pago).map(g=>`${esc(g.nome)} (${dm(g.data)}, ${brl(g.valor)})`).join("; ")}`:""}.</p>`:""}
     
     ${F.mercadoDuas?`<p class="fc-nota fc-alerta">⚠ Duas compras de mercado nesta fatura (uma foi feita depois do fechamento). A fatura anterior veio mais leve: a diferença precisa estar guardada.</p>`:""}</div>`+confCard(k,F.total);
@@ -2460,50 +2483,56 @@ $("fatCorpo").addEventListener("toggle",e=>{const d=e.target;if(!d||d.tagName!==
 /* ---------- conferir a fatura com o banco ----------
    Guarda em meses[k].faturaReal o que o banco cobrou (do "Resumo da Fatura") e compara com o previsto pelo app.
    O "a pagar" do banco já desconta o que foi pago antecipado no mês; por isso a comparação certa é previsto x total de despesas. */
-function confCalc(d,previsto){
-  const c=Number(d.compras)||0,temPg=d.pagamentos!=null&&d.saldoAnt!=null,ant=temPg?Math.max(0,r2(d.pagamentos-d.saldoAnt)):null,ap=ant!=null?r2(c-ant):null;
-  return {compras:c,previsto,dif:r2(c-previsto),antecipado:ant,aPagar:ap,difBanco:ap!=null&&d.aPagar!=null?r2(d.aPagar-ap):null};
-}
-const confTxt=x=>Math.abs(x.dif)<=1?"Bateu com o previsto.":x.dif>0?`O banco cobrou ${brl(x.dif)} a mais que o previsto.`:`O banco cobrou ${brl(-x.dif)} a menos que o previsto.`;
-function confCard(k,previsto){
+/* ===================== CONFERIR A FATURA COM O BANCO =====================
+   Comparação pelo mês do VENCIMENTO: fatura que vence em janeiro compara com a fatura de janeiro do app.
+   Diferença = previsto LÍQUIDO do app (bruto − já pago adiantado) − TOTAL A PAGAR do banco. */
+function cfApp(k){const F=Core.relatorio(S,k,new Date()).fatura;return {bruto:F.total,adiant:F.pagoAntes,liquido:F.restante,F};}
+function cfBanco(d){const ok=v=>v!=null&&!isNaN(v);
+  const ap=ok(d.aPagar)?d.aPagar:(ok(d.compras)&&ok(d.saldoAnt)&&ok(d.pagamentos)?r2(d.saldoAnt+d.compras-d.pagamentos):null);return {...d,aPagar:ap};}
+function confCalc(d,k){const A=cfApp(k),B=cfBanco(d||{});return {A,B,dif:B.aPagar!=null?r2(A.liquido-B.aPagar):null};}
+const confTxt=x=>x.dif==null?"Informe o total a pagar do banco para comparar.":Math.abs(x.dif)<0.01?"Bateu: o app e o banco mostram o mesmo valor a pagar."
+  :x.dif>0?`O app previu ${brl(x.dif)} a mais do que o banco vai cobrar.`:`O app previu ${brl(-x.dif)} a menos do que o banco vai cobrar.`;
+const difTxt=v=>v==null?"—":Math.abs(v)<0.01?"R$ 0,00":(v>0?"+":"−")+brl(Math.abs(v));
+function confCard(k){
   const d=(S.meses[k]||{}).faturaReal;
   if(!d)return `<div class="card fat-conf"><div class="fcf-top"><div><b>Conferir com o banco</b><small>Quando a fatura de ${mesCurto(k)} chegar, compare com o previsto.</small></div><button type="button" class="btn ghost" data-fatconf="${k}">Conferir</button></div></div>`;
-  const x=confCalc(d,previsto),ok=Math.abs(x.dif)<=1;
-  return `<div class="card fat-conf"><div class="fcf-top"><div><b>${ok?"✓ ":""}Conferida com o banco</b><small>${d.em?"em "+fatDm(d.em):""}</small></div><button type="button" class="btn ghost" data-fatconf="${k}">Editar</button></div>
-    <div class="fcf-g"><div class="cf-l"><span>Previsto pelo app</span><b>${brl(x.previsto)}</b></div><div class="cf-l"><span>Despesas no banco</span><b>${brl(x.compras)}</b></div><div class="cf-l tot ${ok?"":x.dif>0?"sobe":"desce"}"><span>Diferença</span><b>${ok?"R$ 0,00":(x.dif>0?"+":"−")+brl(Math.abs(x.dif))}</b></div></div>
-    ${x.aPagar!=null?`<p class="fc-nota">Pago antecipado no mês: ${brl(x.antecipado)} · a pagar: <b>${brl(x.aPagar)}</b>${x.difBanco!=null?(Math.abs(x.difBanco)<=1?" (igual ao banco)":`; o banco mostra ${brl(d.aPagar)}`):""}.</p>`:""}
-    ${d.pdf?`<p class="fc-nota">📄 Lida do PDF: ${d.pdf.lidos} lançamentos${d.pdf.naoNoApp&&d.pdf.naoNoApp.length?` · <b>${d.pdf.naoNoApp.length}</b> no banco sem par no app`:""}. Toque em Editar para ver a lista.</p>`:""}</div>`;
+  const x=confCalc(d,k),ok=x.dif!=null&&Math.abs(x.dif)<0.01;
+  return `<div class="card fat-conf"><div class="fcf-top"><div><b>${ok?"✓ ":""}Conferida com o banco</b><small>${d.em?"em "+fatDm(d.em):""}${d.pdf?" · lida do PDF":""}</small></div><button type="button" class="btn ghost" data-fatconf="${k}">Editar</button></div>
+    <div class="fcf-g"><div class="cf-l"><span>Previsto líquido no app</span><b>${brl(x.A.liquido)}</b></div><div class="cf-l"><span>Total a pagar no banco</span><b>${x.B.aPagar!=null?brl(x.B.aPagar):"—"}</b></div><div class="cf-l tot ${ok?"":x.dif>0?"desce":"sobe"}"><span>Diferença</span><b>${difTxt(x.dif)}</b></div></div>
+    ${d.def?`<p class="fc-nota">Defasagem lançada na semana: ${d.def.sentido==="entrada"?"entrada":"saída"} de ${brl(d.def.valor)}.</p>`:""}</div>`;
 }
 let cfK=null;
-const cfLer=()=>{const v=id=>{const t=$(id).value.trim();if(!t)return null;const n=money(t);return isNaN(n)||n<0?NaN:r2(n);};return {compras:v("cfCompras"),saldoAnt:v("cfSaldoAnt"),pagamentos:v("cfPag"),aPagar:v("cfAPagar")};};
-function cfAtualiza(){cfAtualizaRes();
-  const d=cfLer(),b=$("cfAjDif");if(!(d.compras>0)||isNaN(d.compras)){b.hidden=true;return;}
-  const prev=Core.relatorio(S,cfK,new Date()).fatura.total,dif=r2(d.compras-prev);if(Math.abs(dif)<0.01){b.hidden=true;return;}
-  const c=ajConta(cfK),novo=r2((c?Number(c.valor)||0:0)+dif);b.dataset.novo=novo;b.hidden=false;
-  b.textContent=`Usar a diferença (${dif>0?"+":"−"}${brl(Math.abs(dif))}): ajuste fica ${novo>0?"+":novo<0?"−":""}${brl(Math.abs(novo))} ›`;}
-function cfAtualizaRes(){
-  const d=cfLer(),box=$("cfRes"),prev=Core.relatorio(S,cfK,new Date()).fatura.total;
+const cfLer=()=>{const v=id=>{const t=$(id).value.trim();if(!t)return null;const n=money(t);return isNaN(n)||n<0?NaN:r2(n);};
+  return {compras:v("cfCompras"),saldoAnt:v("cfSaldoAnt"),pagamentos:v("cfPag"),aPagar:v("cfAPagar")};};
+function cfLinha(t,v,cls){return `<div class="cf-l${cls?" "+cls:""}"><span>${t}</span><b>${v}</b></div>`;}
+function cfAtualiza(){
+  const d=cfLer(),box=$("cfRes");$("cfDef").hidden=true;
   if(Object.values(d).some(v=>v!==null&&isNaN(v))){box.className="cf-res ruim";box.textContent="Há um valor inválido. Use o formato 1.234,56.";return;}
-  if(!(d.compras>0)){box.className="cf-res";box.innerHTML=`Previsto pelo app para ${mesNome(cfK)}: <b>${brl(prev)}</b>. Digite o total de despesas do banco para comparar.`;return;}
-  const x=confCalc(d,prev),ok=Math.abs(x.dif)<=1;box.className="cf-res "+(ok?"ok":"aviso");
-  box.innerHTML=`<div class="cf-l"><span>Previsto pelo app</span><b>${brl(x.previsto)}</b></div><div class="cf-l"><span>Despesas no banco</span><b>${brl(x.compras)}</b></div><div class="cf-l tot"><span>Diferença</span><b>${ok?"R$ 0,00":(x.dif>0?"+":"−")+brl(Math.abs(x.dif))}</b></div>
-    <p>${confTxt(x)} ${ok?"":x.dif>0?"O mais comum: compras ou parcelas que não foram lançadas no app.":"O mais comum: um item do app que não foi cobrado nesta fatura ou caiu em outra."}</p>
-    ${x.aPagar!=null?`<div class="cf-l"><span>Pago antecipado no mês</span><b>${brl(x.antecipado)}</b></div><div class="cf-l tot"><span>A pagar</span><b>${brl(x.aPagar)}</b></div>${x.difBanco!=null?`<p>${Math.abs(x.difBanco)<=1?"✓ Igual ao total a pagar do banco.":`O banco mostra ${brl(d.aPagar)} (${brl(Math.abs(x.difBanco))} de diferença: confira créditos e estornos).`}</p>`:""}`:(d.pagamentos!=null||d.saldoAnt!=null?`<p>Para calcular o "a pagar", preencha o saldo anterior e o total de pagamentos.</p>`:"")}
-    ${ok?"":`<p class="muted">Se o banco fechou a fatura um ou dois dias antes do dia ${Core.diaFechamento(S)}, as compras desses dias aparecem em faturas diferentes no app e no banco.</p>`}`;
+  const x=confCalc(d,cfK),ok=x.dif!=null&&Math.abs(x.dif)<0.01,R=cfPdfR&&cfPdfR.resumo.vencimento.slice(0,7)===cfK?cfPdfR:null;
+  box.className="cf-res "+(x.dif==null?"":ok?"ok":"aviso");
+  let pagDet="";if(R){const P=cfPagamentos(R);if(P.anterior)pagDet=`<small class="cf-det">fatura anterior ${brl(P.anterior)} + adiantados ${brl(P.adiantados)}${P.creditos?` + créditos ${brl(P.creditos)}`:""}</small>`;}
+  box.innerHTML=`<div class="cf-2">
+      <div class="cf-lado"><h4>No app · fatura de ${mesCurto(cfK)}</h4>${cfLinha("Previsto bruto",brl(x.A.bruto))}${cfLinha("Já pago adiantado","− "+brl(x.A.adiant))}${cfLinha("Previsto líquido",brl(x.A.liquido),"tot")}</div>
+      <div class="cf-lado"><h4>No banco</h4>${d.saldoAnt!=null?cfLinha("Saldo anterior",brl(d.saldoAnt)):""}${cfLinha("Despesas do período",d.compras!=null?"+ "+brl(d.compras):"—")}${cfLinha("Pagamentos e créditos",d.pagamentos!=null?"− "+brl(d.pagamentos):"—")}${pagDet}${cfLinha("Total a pagar",x.B.aPagar!=null?brl(x.B.aPagar):"—","tot")}</div></div>
+    <div class="cf-l tot cf-dif"><span>Diferença<small>líquido do app − a pagar no banco</small></span><b>${difTxt(x.dif)}</b></div>
+    <p>${confTxt(x)}${x.dif!=null&&!ok?` Ao salvar, essa diferença pode virar uma defasagem na semana (${x.dif>0?"entrada":"saída"}); você vê antes e confirma.`:""}</p>
+    ${d.aPagar==null&&x.B.aPagar!=null?`<p class="muted">Total a pagar calculado: saldo anterior + despesas − pagamentos.</p>`:""}`;
 }
 function cfHistorico(){
   const ms=Object.keys(S.meses).filter(m=>(S.meses[m]||{}).faturaReal).sort().reverse();
-  $("cfHist").innerHTML=ms.length?`<h3 class="aj-h" style="margin-top:6px">Previsto x banco</h3><div class="cf-hist">${ms.slice(0,12).map(m=>{const x=confCalc(S.meses[m].faturaReal,Core.relatorio(S,m,new Date()).fatura.total),ok=Math.abs(x.dif)<=1;
-    return `<div><span>${mesCurto(m)}</span><span class="num">${brl0(x.previsto)}</span><span class="num">${brl0(x.compras)}</span><b class="num ${ok?"":x.dif>0?"sobe":"desce"}">${ok?"✓":(x.dif>0?"+":"−")+brl0(Math.abs(x.dif))}</b></div>`;}).join("")}</div><p class="sec-note">Mês · previsto pelo app · despesas no banco · diferença.</p>`:"";
+  $("cfHist").innerHTML=ms.length?`<h3 class="aj-h" style="margin-top:6px">Conferências salvas</h3><div class="cf-hist"><div class="cf-hh"><span>Fatura</span><span>App (líquido)</span><span>Banco (a pagar)</span><span>Diferença</span></div>${ms.slice(0,12).map(m=>{const x=confCalc(S.meses[m].faturaReal,m),ok=x.dif!=null&&Math.abs(x.dif)<0.01;
+    return `<div><span>${mesCurto(m)}</span><span class="num">${brl0(x.A.liquido)}</span><span class="num">${x.B.aPagar!=null?brl0(x.B.aPagar):"—"}</span><b class="num ${ok?"":x.dif>0?"desce":"sobe"}">${ok?"✓":difTxt(x.dif)}</b></div>`;}).join("")}</div>`:"";
 }
-function abrirConf(k){cfK=k;cfPdfR=null;const d=(S.meses[k]||{}).faturaReal||{};
+function abrirConf(k){cfK=k;cfPdfR=null;cfSugOcultas=new Set();const d=(S.meses[k]||{}).faturaReal||{};
   $("cfTitulo").textContent=`Conferir a fatura de ${mesCurto(k)}`;$("cfMesLbl").textContent=mesNome(k);
   [["cfCompras","compras"],["cfSaldoAnt","saldoAnt"],["cfPag","pagamentos"],["cfAPagar","aPagar"]].forEach(([id,c])=>{$(id).value=d[c]!=null?fmtInput(d[c]):"";});
-  $("cfApagar").hidden=!(S.meses[k]||{}).faturaReal;cfPdf=d.pdf||null;$("cfPdfInfo").className="small muted";
-  $("cfPdfInfo").innerHTML=d.pdf?`📄 Esta conferência foi feita com o PDF (vencimento ${d.pdf.venc.split("-").reverse().join("/")}). Leia de novo se quiser atualizar.`:"O app lê o PDF da fatura do Santander, preenche os valores e mostra o que está diferente. O arquivo é lido aqui no aparelho e não é enviado para lugar nenhum.";
-  cfAjAbrir();cfAtualiza();cfRenderItens();cfHistorico();abrir("sheetConf");}
+  $("cfApagar").hidden=!(S.meses[k]||{}).faturaReal;$("cfPdfInfo").className="small muted";
+  $("cfPdfInfo").innerHTML=d.pdf?`📄 Esta conferência foi feita com o PDF (vencimento ${String(d.pdf.venc||"").split("-").reverse().join("/")}). Leia o PDF de novo para ver a conferência item a item.`:CF_PDF_TXT;
+  cfAtualiza();cfRenderItens();cfHistorico();abrir("sheetConf");}
+const CF_PDF_TXT="O app lê o PDF da fatura do Santander, preenche o Resumo da Fatura e confere item a item. O arquivo é lido aqui no aparelho e não é enviado para lugar nenhum.";
 ["cfCompras","cfSaldoAnt","cfPag","cfAPagar"].forEach(id=>$(id).addEventListener("input",cfAtualiza));
-/* ===== Leitura do PDF da fatura (pdf.js, carregado só quando precisa; o arquivo não sai do aparelho) ===== */
+
+/* ===== Leitura do PDF (pdf.js, carregado só quando precisa; o arquivo não sai do aparelho) ===== */
 /* Lê o texto da fatura do Santander (pdf.js) e devolve resumo + lançamentos.
    paginas: [{w:largura, itens:[{s:texto,x,y,w:largura}]}] */
 function parseFaturaSantander(paginas){
@@ -2547,102 +2576,190 @@ function parseFaturaSantander(paginas){
   const desp=itens.filter(i=>i.tipo!=="credito");
   const somaDesp=Math.round(desp.reduce((s,i)=>s+i.valor,0)*100)/100;
   const totDesp=resumo.despBr!=null?Math.round(((resumo.despBr||0)+(resumo.despEx||0))*100)/100:null;
+  const principal=(itens.find(i=>i.titular)||{}).titular||"";
+  itens.forEach(i=>{const m=(i.titular||"").match(/^(.*) ·(\d{4})$/);i.final=m?m[2]:"";i.nome1=m?m[1].split(" ")[0]:"";i.adicional=!!i.titular&&i.titular!==principal;
+    const pc=(i.parcela||"").match(/^(\d{1,2})\/(\d{1,2})$/);i.parc=pc?{i:Number(pc[1]),n:Number(pc[2])}:null;});
   return {resumo,itens,somaDesp,totDesp,confere:totDesp!=null&&Math.abs(somaDesp-totDesp)<0.05};
 }
 
 
-let cfPdf=null,cfPdfR=null;
+let cfPdfR=null,cfSugOcultas=new Set(),cfX=null;
 const PDFJS="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
 let pdfLib=null;
 function carregaPdfJs(){if(pdfLib)return Promise.resolve(pdfLib);
   return new Promise((ok,ko)=>{const s=document.createElement("script");s.src=PDFJS+"pdf.min.js";
     s.onload=()=>{const L=window.pdfjsLib;if(!L){ko(new Error("leitor"));return;}L.GlobalWorkerOptions.workerSrc=PDFJS+"pdf.worker.min.js";pdfLib=L;ok(L);};
-    s.onerror=()=>ko(new Error("Sem internet para carregar o leitor de PDF."));document.head.appendChild(s);});}
-async function lerPdf(file){const L=await carregaPdfJs();const data=new Uint8Array(await file.arrayBuffer());let doc=null,senha;
-  for(let tent=0;tent<4&&!doc;tent++){
-    try{doc=await L.getDocument({data:data.slice(),password:senha}).promise;}
-    catch(e){if(e&&e.name==="PasswordException"){senha=prompt(tent?"Senha incorreta. Digite a senha do PDF:":"Este PDF tem senha. Digite a senha do arquivo:");if(senha==null)throw new Error("cancelado");}else throw e;}}
-  if(!doc)throw new Error("senha");
+    s.onerror=()=>ko(new Error("Sem internet para carregar o leitor de PDF. Conecte-se e tente de novo."));document.head.appendChild(s);});}
+/* PDF com senha: o app não pede senha; orienta a gerar uma cópia sem proteção */
+async function lerPdf(file){const L=await carregaPdfJs();let doc;
+  try{doc=await L.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise;}
+  catch(e){if(e&&e.name==="PasswordException")throw new Error("senha");throw e;}
   const pags=[];for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i),vp=pg.getViewport({scale:1}),tc=await pg.getTextContent();
     pags.push({w:vp.width,itens:tc.items.filter(it=>it.str!==undefined).map(it=>({s:it.str,x:it.transform[4],y:it.transform[5],w:it.width}))});}
   return parseFaturaSantander(pags);}
-/* cruza os lançamentos do banco com o que o app tem para a fatura k */
-function cfCruzar(k,R){const hoje=new Date(),F=Core.relatorio(S,k,hoje).fatura,ehAj=n=>slug(n||"")==="defasagem-do-cartao";
-  const app=[...F.itens.map(x=>({nome:x.nome,valor:r2(x.valor),orig:x.info?`parcela ${x.info.i}/${x.info.n}`:"cartão"})),
-    ...F.fixasLista.concat(F.divLista).filter(x=>!ehAj(x.nome)).map(x=>({nome:x.nome,valor:r2(x.valor),orig:"conta no cartão"})),
-    ...F.gastosLista.map(x=>({nome:x.nome,valor:r2(x.valor),orig:"semana "+dm(x.data)}))].filter(a=>a.valor>0);
-  if(F.mercado>0)app.push({nome:"Mercado",valor:r2(F.mercado),orig:"conta no cartão"});
-  const banco=R.itens.filter(i=>i.tipo!=="credito"&&i.valor>0).map(i=>({data:i.data,desc:i.desc,parcela:i.parcela,valor:r2(i.valor),quem:(i.titular||"").split(" ")[0]}));
-  const usado=new Set();let n=0;
-  banco.forEach(b=>{const j=app.findIndex((a,ix)=>!usado.has(ix)&&Math.abs(a.valor-b.valor)<0.005);if(j>=0){usado.add(j);b.ok=true;n++;}});
-  const viz=[addMonths(k,-1),addMonths(k,1)].flatMap(m=>Core.relatorio(S,m,hoje).fatura.gastosLista.map(g=>({valor:r2(g.valor),m})));const usV=new Set();
-  banco.filter(b=>!b.ok).forEach(b=>{const j=viz.findIndex((g,ix)=>!usV.has(ix)&&Math.abs(g.valor-b.valor)<0.005);if(j>=0){usV.add(j);b.outro=viz[j].m;}});
-  const corta=a=>a.slice(0,120);
-  return {batem:n,naoNoApp:corta(banco.filter(b=>!b.ok&&!b.outro).map(({ok,outro,...b})=>b)),outroMes:corta(banco.filter(b=>b.outro).map(({ok,...b})=>b)),
-    naoNoBanco:corta(app.filter((a,ix)=>!usado.has(ix)))};}
-function cfRenderItens(){const box=$("cfItens");if(!cfPdf||!cfPdf.naoNoApp){box.innerHTML="";return;}
-  const P=cfPdf,tot=a=>r2(sum(a.map(x=>x.valor)));
-  const lb=b=>`<div class="cf-row"><span>${esc(b.desc)}<small>${b.data||""}${b.parcela?` · parcela ${b.parcela}`:""}${b.quem?` · ${esc(b.quem[0]+b.quem.slice(1).toLowerCase())}`:""}${b.outro?` · no app está em ${mesCurto(b.outro)}`:""}</small></span><b>${brl(b.valor)}</b></div>`;
-  const la=a=>`<div class="cf-row"><span>${esc(a.nome)}<small>${esc(a.orig)}</small></span><b>${brl(a.valor)}</b></div>`;
-  const grupo=(cls,tit,sub,arr,fn,aberto)=>arr.length?`<details class="${cls}"${aberto?" open":""}><summary><span>${tit}<small>${sub}</small></span><b>${arr.length} · ${brl(tot(arr))}</b></summary>${arr.slice().sort((a,b)=>b.valor-a.valor).map(fn).join("")}</details>`:"";
-  box.innerHTML=`<div class="cf-it"><p class="cf-resumo">Dos ${P.lidos} lançamentos do banco, <b>${P.batem}</b> têm o mesmo valor de um item do app.</p>
-    ${grupo("sobe","No banco e não no app","compras que talvez faltem lançar",P.naoNoApp,lb,P.naoNoApp.length<=15)}
-    ${grupo("desce","No app e não no banco","itens do app sem lançamento de mesmo valor no banco",P.naoNoBanco,la,false)}
-    ${grupo("neutro","No banco, mas em outro mês no app","gastos da semana que o app conta em outro mês",P.outroMes,lb,false)}
-    <p class="cf-resumo">Parcelas e contas que no app juntam várias compras (como Férias ou Comida) aparecem nas duas listas; o que importa é a diferença do total.</p></div>`;}
+
+/* ===== Conferência item a item ===== */
+const CF_STOP=new Set(["COM","LTDA","BRASIL","PAGAMENTO","FATURA","INTERNET","DOS","DAS","PARA","LOJA","COMERCIO","SHOP","STORE","CIA","MERCADOPAGO"]);
+const cfNorm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9 ]+/g," ");
+const cfToks=s=>cfNorm(s).split(/\s+/).filter(w=>w.length>=3&&!/^\d+$/.test(w)&&!CF_STOP.has(w));
+function cfSim(a,b){const A=cfToks(a),B=cfToks(b);if(!A.length||!B.length)return 0;let n=0;
+  A.forEach(x=>{if(B.some(y=>y===x||(x.length>=4&&y.length>=4&&(y.startsWith(x.slice(0,4))||x.startsWith(y.slice(0,4))))))n++;});return n/Math.min(A.length,B.length);}
+const cfParcOk=(a,b)=>a&&b?(a.i===b.i&&a.n===b.n):null;
+/* itens do app que compõem a fatura k, com a referência para poder corrigir */
+function cfItensApp(k){const out=[],F=Core.relatorio(S,k,new Date()).fatura;
+  S.cartao.forEach(it=>{const v=r2(itemNoMes(it,k));if(!(v>0))return;const inf=Core.infoParcela(it,k);
+    out.push({ref:{col:"cartao",id:it.id},nome:it.nome,valor:v,parc:inf?{i:inf.i,n:inf.n}:null,orig:inf?`parcela ${inf.i}/${inf.n}`:"assinatura",pago:false,corrige:!Array.isArray(it.valores)});});
+  Core.contasDaFatura(S,k).forEach(c=>{if(slug(c.nome||"")==="defasagem-do-cartao")return;const v=r2(Number(c.valor)||0);if(!(v>0))return;
+    out.push({ref:{col:"contas",id:c.id},nome:c.nome,valor:v,parc:null,orig:"conta no cartão",pago:!!c.quitada,corrige:true});});
+  F.gastosLista.forEach(g=>out.push({ref:{col:"gastos",id:g.id},nome:g.nome,valor:r2(g.valor),parc:null,orig:"semana "+dm(g.data),data:g.data,pago:!!g.pago,corrige:true}));
+  if(F.mercado>0)out.push({ref:null,nome:"Mercado",valor:r2(F.mercado),parc:null,orig:"conta no cartão",pago:false,corrige:false});
+  return out;}
+function cfPagamentos(R){const cr=R.itens.filter(i=>i.tipo==="credito"),ant=R.resumo.saldoAnt;
+  const pag=cr.filter(i=>/PAGAMENTO/i.test(i.desc)),outros=cr.filter(i=>!/PAGAMENTO/i.test(i.desc));
+  const iAnt=ant!=null?pag.findIndex(p=>Math.abs(Math.abs(p.valor)-ant)<0.01):-1;
+  const adi=pag.filter((p,ix)=>ix!==iAnt);
+  return {anterior:iAnt>=0?Math.abs(pag[iAnt].valor):null,adiantadosLista:adi,adiantados:r2(sum(adi.map(p=>Math.abs(p.valor)))),creditosLista:outros,creditos:r2(sum(outros.map(p=>Math.abs(p.valor))))};}
+function cfCruzar(k,R){
+  const app=cfItensApp(k),usado=new Set();
+  const banco=R.itens.filter(i=>i.tipo!=="credito"&&i.valor>0).map((i,ix)=>({...i,ix,valor:r2(i.valor)}));
+  const casados=[],valorDif=[];
+  /* 1) mesmo valor; parcela e descrição desempatam (parcela diferente não casa) */
+  banco.forEach(b=>{let best=-1,bs=-99;app.forEach((a,ix)=>{if(usado.has(ix)||Math.abs(a.valor-b.valor)>=0.005)return;const po=cfParcOk(b.parc,a.parc);if(po===false)return;
+      const s=(po?3:0)+cfSim(b.desc,a.nome)*2;if(s>bs){bs=s;best=ix;}});
+    if(best>=0){usado.add(best);b.par=best;casados.push({b,a:app[best]});}});
+  /* 2) mesma descrição (ou mesma parcela X/Y) com valor diferente */
+  banco.filter(b=>b.par==null).forEach(b=>{let best=-1,bs=0;app.forEach((a,ix)=>{if(usado.has(ix))return;const po=cfParcOk(b.parc,a.parc);if(po===false)return;
+      const s=cfSim(b.desc,a.nome)+(po?0.6:0);if(s>=0.5&&s>bs){bs=s;best=ix;}});
+    if(best>=0){usado.add(best);b.par=best;valorDif.push({b,a:app[best]});}});
+  /* 3) o resto: só na fatura (marcando o que o app tem em outra fatura) e só no app */
+  const viz=[addMonths(k,-1),addMonths(k,1)].flatMap(m=>Core.relatorio(S,m,new Date()).fatura.gastosLista.map(g=>({valor:r2(g.valor),m,nome:g.nome})));const usV=new Set();
+  const soBanco=banco.filter(b=>b.par==null);
+  soBanco.forEach(b=>{const j=viz.findIndex((g,ix)=>!usV.has(ix)&&Math.abs(g.valor-b.valor)<0.005);if(j>=0){usV.add(j);b.outro=viz[j].m;}});
+  const soApp=app.filter((a,ix)=>!usado.has(ix));
+  /* pagamentos adiantados da fatura x itens marcados como "já paguei" no app (não conta duas vezes) */
+  const P=cfPagamentos(R),pagosApp=app.map((a,ix)=>({...a,ix})).filter(a=>a.pago),usP=new Set(),pagCasados=[],pagSemPar=[];
+  P.adiantadosLista.forEach(p=>{const v=r2(Math.abs(p.valor));const j=pagosApp.findIndex(a=>!usP.has(a.ix)&&Math.abs(a.valor-v)<0.005);
+    if(j>=0){usP.add(pagosApp[j].ix);pagCasados.push({p,a:pagosApp[j]});}else pagSemPar.push({...p,valorAbs:v});});
+  const pagosSemPag=pagosApp.filter(a=>!usP.has(a.ix));
+  /* adiantado no banco sem item marcado: se há item do app com o mesmo valor ainda não marcado, sugere marcar */
+  const usM=new Set();pagSemPar.forEach(p=>{const j=app.findIndex((a,ix)=>!a.pago&&!usM.has(ix)&&a.ref&&Math.abs(a.valor-p.valorAbs)<0.005);if(j>=0){usM.add(j);p.sug=app[j];}});
+  return {app,banco,casados,valorDif,soBanco,soApp,P,pagCasados,pagSemPar,pagosSemPag};}
+const cfCartao=b=>b.final?`${b.adicional?"adicional":"titular"} final ${b.final}${b.nome1?" ("+b.nome1[0]+b.nome1.slice(1).toLowerCase()+")":""}`:"";
+const cfAno=(dd,k)=>{const [d,m]=dd.split("/").map(Number),[y,km]=k.split("-").map(Number);return `${m>km?y-1:y}-${pad(m)}-${pad(d)}`;};
+function cfSugestoes(X,k){const out=[];
+  X.soBanco.filter(b=>!b.outro).forEach(b=>out.push({id:"l"+b.ix,tipo:"lancar",b,txt:b.parc&&b.parc.n>1?`Lançar parcela no cartão: ${b.desc} · ${b.parcela} de ${brl(b.valor)}`:`Lançar gasto da semana: ${b.desc} · ${b.data} · ${brl(b.valor)}`}));
+  X.valorDif.filter(v=>v.a.ref&&v.a.corrige).forEach(v=>out.push({id:"c"+v.b.ix,tipo:"corrigir",b:v.b,a:v.a,txt:`Corrigir ${v.a.nome}: ${brl(v.a.valor)} → ${brl(v.b.valor)}`}));
+  X.pagSemPar.filter(p=>p.sug).forEach((p,i)=>out.push({id:"p"+i+"-"+p.sug.ref.id,tipo:"pagar",a:p.sug,txt:`Marcar ${p.sug.nome} (${brl(p.sug.valor)}) como pago adiantado`}));
+  return out.filter(s=>!cfSugOcultas.has(s.id));}
+function cfRenderItens(){const box=$("cfItens");
+  if(!cfPdfR){box.innerHTML="";return;}
+  const k=cfK,R=cfPdfR,X=cfCruzar(k,R);cfX=X;const tot=a=>r2(sum(a.map(x=>x.valor)));
+  const lb=b=>`<div class="cf-row"><span>${esc(b.desc)}<small>${b.data||""}${b.parcela?` · parcela ${b.parcela}`:""}${b.final?" · "+cfCartao(b):""}${b.outro?` · no app está na fatura de ${mesCurto(b.outro)}`:""}</small></span><b>${brl(b.valor)}</b></div>`;
+  const la=a=>`<div class="cf-row"><span>${esc(a.nome)}<small>${esc(a.orig)}${a.pago?" · marcado como pago":""}</small></span><b>${brl(a.valor)}</b></div>`;
+  const lp=x=>`<div class="cf-row"><span>${esc(x.b.desc)} ↔ ${esc(x.a.nome)}<small>${x.b.data||""}${x.b.parcela?` · parcela ${x.b.parcela}`:""}${x.b.final?" · "+cfCartao(x.b):""} · app: ${esc(x.a.orig)}</small></span><b>${brl(x.b.valor)}</b></div>`;
+  const lv=x=>`<div class="cf-row"><span>${esc(x.b.desc)} ↔ ${esc(x.a.nome)}<small>${x.b.data||""}${x.b.parcela?` · parcela ${x.b.parcela}`:""} · banco ${brl(x.b.valor)} · app ${brl(x.a.valor)}</small></span><b>${difTxt(r2(x.b.valor-x.a.valor))}</b></div>`;
+  const g=(cls,tit,sub,arr,fn,val,aberto)=>`<details class="${cls}"${aberto&&arr.length?" open":""}><summary><span>${tit}<small>${sub}</small></span><b>${arr.length} · ${brl(val)}</b></summary>${arr.length?arr.map(fn).join(""):`<div class="cf-row"><span class="muted">Nenhum.</span></div>`}</details>`;
+  const P=X.P,sug=cfSugestoes(X,k);
+  const lpg=x=>`<div class="cf-row"><span>Pagamento ${x.p.data} ↔ ${esc(x.a.nome)}<small>${esc(x.a.orig)} · marcado como pago no app</small></span><b>${brl(Math.abs(x.p.valor))}</b></div>`;
+  const lps=p=>`<div class="cf-row"><span>Pagamento ${p.data}<small>${p.sug?`o app tem ${esc(p.sug.nome)} com esse valor, ainda não marcado`:"sem item de mesmo valor no app"}</small></span><b>${brl(p.valorAbs)}</b></div>`;
+  box.innerHTML=`<div class="cf-it"><h4 class="cf-h4">Conferência item a item</h4>
+    <p class="cf-resumo">${X.banco.length} lançamentos na fatura · ${X.app.length} itens no app para ${mesCurto(k)}. Casamento por valor, parcela X/Y e descrição parecida.</p>
+    ${g("ok","Casados","mesmo valor no banco e no app",X.casados,lp,tot(X.casados.map(x=>x.b)),false)}
+    ${g("desce","Casados com valor diferente","mesma compra, valor diferente",X.valorDif,lv,r2(sum(X.valorDif.map(x=>x.b.valor-x.a.valor))),true)}
+    ${g("sobe","Só na fatura","vieram no banco e não estão lançados no app",X.soBanco,lb,tot(X.soBanco),X.soBanco.length<=20)}
+    ${g("neutro","Só no app","estão no app e não vieram nesta fatura",X.soApp,la,tot(X.soApp),false)}
+    <h4 class="cf-h4">Pagamentos na fatura</h4>
+    <div class="cf-pg">${P.anterior!=null?cfLinha("Pagamento da fatura anterior <small>(igual ao saldo anterior)</small>",brl(P.anterior)):""}${cfLinha("Pagamentos adiantados",brl(P.adiantados))}${P.creditos?cfLinha("Outros créditos e estornos",brl(P.creditos)):""}</div>
+    ${g("ok","Adiantados casados","pagamento no banco = item marcado como pago no app",X.pagCasados,lpg,r2(sum(X.pagCasados.map(x=>Math.abs(x.p.valor)))),false)}
+    ${g("sobe","Adiantados sem item marcado no app","pagamento no banco sem “já paguei” de mesmo valor no app",X.pagSemPar,lps,r2(sum(X.pagSemPar.map(p=>p.valorAbs))),false)}
+    ${g("neutro","Marcados no app sem pagamento igual","item com “já paguei” no app sem pagamento de mesmo valor na fatura",X.pagosSemPag,la,tot(X.pagosSemPag),false)}
+    <p class="cf-resumo">Parcelas e contas que no app juntam várias compras (como Férias ou Comida) aparecem em “Só na fatura” e “Só no app”. O valor que decide é a diferença do total, acima.</p></div>
+    ${sug.length?`<div class="cf-sug"><h4 class="cf-h4">Ajustes sugeridos (${sug.length})</h4><p class="cf-resumo">Nada é gravado sem a sua aprovação. Marque os que quer aplicar; os outros ficam como estão. ✕ recusa a sugestão.</p>
+      <div class="cf-sug-acoes"><button type="button" class="cf-mini" data-cfsugtodos>Marcar todos</button><button type="button" class="cf-mini" data-cfsugnenhum>Desmarcar</button></div>
+      ${sug.length>8?`<details class="cf-sug-lista"><summary>Ver as ${sug.length} sugestões</summary>`:""}${sug.map(s=>`<label class="cf-sug-it"><input type="checkbox" data-cfsug="${esc(s.id)}"><span>${esc(s.txt)}</span><button type="button" class="cf-x" data-cfrecusa="${esc(s.id)}" aria-label="Recusar">✕</button></label>`).join("")}${sug.length>8?"</details>":""}
+      <button type="button" class="btn" id="cfSugAplicar" style="width:100%;margin-top:8px">Aplicar selecionados</button></div>`:""}`;
+}
+/* aplica o PDF lido à fatura escolhida no seletor de mês */
+function cfAplicaPdf(){const R=cfPdfR;if(!R)return;const k=cfK,kp=R.resumo.vencimento.slice(0,7),info=$("cfPdfInfo"),Rr=R.resumo,pg=r2((Rr.pagamentos||0)+(Rr.creditos||0));
+  $("cfCompras").value=R.totDesp!=null?fmtInput(R.totDesp):"";$("cfSaldoAnt").value=Rr.saldoAnt!=null?fmtInput(Rr.saldoAnt):"";
+  $("cfPag").value=Rr.pagamentos!=null?fmtInput(pg):"";$("cfAPagar").value=Rr.saldo!=null?fmtInput(Rr.saldo):"";
+  const nd=R.itens.filter(i=>i.tipo!=="credito"&&i.valor>0).length;
+  info.className=kp===k?"small ok":"small ruim";
+  info.innerHTML=`${kp===k?"✓ ":"⚠ "}PDF com vencimento em ${Rr.vencimento.split("-").reverse().join("/")} (fatura de ${mesNome(kp)}): ${nd} lançamentos${R.confere?", e a soma bate com o total de despesas do banco.":`. A soma dos lançamentos (${brl(R.somaDesp)}) não bateu com o total do banco; o Resumo foi copiado assim mesmo.`}
+    <span class="cf-res-pdf">Despesas no Brasil ${brl(Rr.despBr||0)} · no exterior ${brl(Rr.despEx||0)}</span>`
+    +(kp===k?"":`<br>Você está conferindo a fatura de <b>${mesNome(k)}</b>. A comparação certa é com o mês do vencimento.<button type="button" class="cf-outro" data-cfir="${kp}">Conferir com a fatura de ${mesNome(kp)} ›</button>`);
+  $("cfApagar").hidden=!(S.meses[k]||{}).faturaReal;cfAtualiza();cfRenderItens();}
 $("cfPdfBtn").onclick=()=>$("cfPdfIn").click();
 $("cfPdfIn").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];e.target.value="";if(!f)return;
   const info=$("cfPdfInfo");info.className="small muted";info.textContent="Lendo a fatura…";$("cfPdfBtn").disabled=true;
   try{const R=await lerPdf(f);
     if(!R.resumo.vencimento||(R.totDesp==null&&R.resumo.saldo==null)){info.className="small ruim";info.textContent="Não reconheci esta fatura. Use o PDF da fatura do cartão Santander, ou digite os valores abaixo.";return;}
-    cfPdfR=R;cfAplicaPdf();}
-  catch(err){info.className="small ruim";info.textContent=err&&err.message==="cancelado"?"Leitura cancelada.":(err&&/internet/.test(err.message)?err.message:"Não consegui ler este PDF. Confira se é a fatura do cartão ou digite os valores abaixo.");}
+    cfPdfR=R;cfSugOcultas=new Set();const kp=R.resumo.vencimento.slice(0,7);
+    if(kp!==cfK&&!(S.meses[cfK]||{}).faturaReal&&!$("cfCompras").value){cfK=kp;$("cfTitulo").textContent=`Conferir a fatura de ${mesCurto(kp)}`;$("cfMesLbl").textContent=mesNome(kp);}
+    cfAplicaPdf();}
+  catch(err){info.className="small ruim";const m=err&&err.message;
+    info.textContent=m==="senha"?"Este PDF está protegido por senha, e o app não pede senha. Gere uma cópia sem proteção (abra o PDF e use Imprimir › Salvar como PDF, ou baixe de novo pelo app do banco) e envie essa cópia."
+      :(m&&/internet/.test(m)?m:"Não consegui ler este PDF. Confira se é a fatura do cartão ou digite os valores abaixo.");}
   finally{$("cfPdfBtn").disabled=false;}});
-/* aplica o PDF lido à fatura escolhida no seletor de mês */
-function cfAplicaPdf(){const R=cfPdfR;if(!R)return;const k=cfK,kp=R.resumo.vencimento.slice(0,7),info=$("cfPdfInfo");
-    const Rr=R.resumo,pg=r2((Rr.pagamentos||0)+(Rr.creditos||0));
-    $("cfCompras").value=R.totDesp!=null?fmtInput(R.totDesp):"";$("cfSaldoAnt").value=Rr.saldoAnt!=null?fmtInput(Rr.saldoAnt):"";
-    $("cfPag").value=Rr.pagamentos!=null?fmtInput(pg):"";$("cfAPagar").value=Rr.saldo!=null?fmtInput(Rr.saldo):"";
-    const X=cfCruzar(k,R);cfPdf={venc:Rr.vencimento,lidos:R.itens.filter(i=>i.tipo!=="credito"&&i.valor>0).length,soma:R.somaDesp,confere:R.confere,...X};
-    info.className="small ok";
-    info.className=kp===k?"small ok":"small ruim";
-    info.innerHTML=`${kp===k?"✓ ":"⚠ "}PDF com vencimento em ${Rr.vencimento.split("-").reverse().join("/")} (fatura de ${mesNome(kp)}): ${cfPdf.lidos} lançamentos lidos${R.confere?", e a soma bate com o total do banco.":`. A soma dos lançamentos (${brl(R.somaDesp)}) não bateu com o total do banco; os totais foram copiados do resumo.`}`
-      +(kp===k?` Comparando com a fatura de ${mesNome(k)} do app.`:`<br>Você está conferindo a fatura de <b>${mesNome(k)}</b>; o app compara o PDF com ela.<button type="button" class="cf-outro" data-cfir="${kp}">Conferir com a fatura de ${mesNome(kp)} ›</button>`);
-    $("cfApagar").hidden=!(S.meses[k]||{}).faturaReal;cfAjAbrir();cfAtualiza();cfRenderItens();}
-/* trocar o mês da fatura: se já há PDF lido, compara o mesmo PDF com o novo mês; senão abre a conferência salva daquele mês */
-function cfIrMes(k){if(cfPdfR){cfK=k;$("cfTitulo").textContent=`Conferir a fatura de ${mesCurto(k)}`;$("cfMesLbl").textContent=mesNome(k);cfAplicaPdf();cfHistorico();}
-  else abrirConf(k);}
+function cfIrMes(k){cfK=k;$("cfTitulo").textContent=`Conferir a fatura de ${mesCurto(k)}`;$("cfMesLbl").textContent=mesNome(k);cfSugOcultas=new Set();
+  if(cfPdfR){cfAplicaPdf();cfHistorico();}else{const R=null;cfPdfR=R;abrirConf(k);}}
 $("cfMesNav").addEventListener("click",e=>{const b=e.target.closest("[data-cfmes]");if(b)cfIrMes(addMonths(cfK,Number(b.dataset.cfmes)));});
 $("cfPdfInfo").addEventListener("click",e=>{const b=e.target.closest("[data-cfir]");if(b)cfIrMes(b.dataset.cfir);});
-/* ===== Ajuste da fatura (defasagem): positivo quando o banco cobra a mais, negativo quando cobra a menos ===== */
-const ajId=k=>`${k}-defasagem-do-cartao`;
-const ajConta=k=>S.contas.find(c=>c.id===ajId(k))||S.contas.find(c=>c.noCartao&&slug(c.nome||"")==="defasagem-do-cartao"&&(c.fatura||c.mes)===k);
-let cfAjS="mais";
-function cfAjSinal(s){cfAjS=s;$("cfAjSinal").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===s)));}
-function cfAjAbrir(){const c=ajConta(cfK),v=c?Number(c.valor)||0:0;cfAjSinal(v<0?"menos":"mais");$("cfAjValor").value=v?fmtInput(Math.abs(v)):"";cfAjTexto();}
-function cfAjTexto(){const c=ajConta(cfK),v=c?Number(c.valor)||0:0;
-  $("cfAjInfo").innerHTML=v?`Já lançado nesta fatura: <b>${v>0?"+":"−"}${brl(Math.abs(v))}</b> (“Defasagem do cartão” em Contas de ${mesCurto(c.mes)}). Mude o valor e toque em Lançar, ou apague o valor para tirar o ajuste.`
-    :"Use quando a fatura do banco não bater com o app. O valor entra como “Defasagem do cartão” em Contas e no total da fatura: a mais aumenta a fatura e tira da sobra do mês; a menos diminui a fatura e devolve para a sobra.";}
-$("cfAjSinal").addEventListener("click",e=>{const b=e.target.closest("button[data-v]");if(b)cfAjSinal(b.dataset.v);});
-$("cfAjDif").onclick=()=>{const n=Number($("cfAjDif").dataset.novo);if(!isFinite(n))return;cfAjSinal(n<0?"menos":"mais");$("cfAjValor").value=fmtInput(Math.abs(n));$("cfAjValor").focus();};
-$("cfAjSalvar").onclick=async()=>{const k=cfK,txt=$("cfAjValor").value.trim(),v=txt?money(txt):0;
-  if(isNaN(v)||v<0){toast("Digite o valor do ajuste, sem sinal. Escolha acima se o banco cobrou a mais ou a menos.");$("cfAjValor").focus();return;}
-  const val=r2(cfAjS==="menos"?-v:v),c=ajConta(k);let ops;
-  if(!val){if(!c){toast("Não há ajuste para tirar.");return;}ops=[{t:"del",col:"contas",id:c.id}];}
-  else if(c)ops=[{t:"merge",col:"contas",id:c.id,data:{valor:val,ajuste:true}}];
-  else ops=[{t:"set",col:"contas",id:ajId(k),data:{mes:k,nome:"Defasagem do cartão",valor:val,tipo:"diversos",noCartao:true,paga:false,ordem:60,ajuste:true}}];
-  $("cfAjSalvar").disabled=true;
-  const ok=await write(()=>aplicar(ops),!val?`Ajuste da fatura de ${mesCurto(k)} retirado.`:`Ajuste de ${val>0?"+":"−"}${brl(Math.abs(val))} lançado na fatura de ${mesCurto(k)}.`);
-  $("cfAjSalvar").disabled=false;if(ok){cfAjAbrir();cfAtualiza();}};
-$("cfSalvar").onclick=async()=>{const d=cfLer();
+/* sugestões: aprovadas uma a uma ou em lote */
+$("cfItens").addEventListener("click",async e=>{
+  const r=e.target.closest("[data-cfrecusa]");if(r){e.preventDefault();cfSugOcultas.add(r.dataset.cfrecusa);cfRenderItens();return;}
+  if(e.target.closest("[data-cfsugtodos]")){$("cfItens").querySelectorAll("[data-cfsug]").forEach(c=>c.checked=true);return;}
+  if(e.target.closest("[data-cfsugnenhum]")){$("cfItens").querySelectorAll("[data-cfsug]").forEach(c=>c.checked=false);return;}
+  if(e.target.closest("#cfSugAplicar")){
+    const ids=[...$("cfItens").querySelectorAll("[data-cfsug]:checked")].map(c=>c.dataset.cfsug);if(!ids.length){toast("Marque pelo menos uma sugestão.");return;}
+    const sug=cfSugestoes(cfX,cfK).filter(s=>ids.includes(s.id));
+    if(!confirm(`Aplicar ${sug.length} ${sug.length===1?"ajuste":"ajustes"}?\n\n`+sug.slice(0,12).map(s=>"• "+s.txt).join("\n")+(sug.length>12?`\n… e mais ${sug.length-12}`:"")))return;
+    const ops=[],ps=pessoas(),hoje=ymd(new Date());
+    sug.forEach(s=>{
+      if(s.tipo==="lancar"){const b=s.b,quem=ps.find(p=>cfNorm(p).split(" ")[0]===b.nome1)||ui.quem||ps[0];
+        if(b.parc&&b.parc.n>1)ops.push({t:"set",col:"cartao",id:newId("cf"),data:{nome:b.desc,valor:b.valor,tipo:"parcela",total:b.parc.n,inicio:addMonths(cfK,-(b.parc.i-1)),origem:"conferencia"}});
+        else ops.push({t:"set",col:"gastos",id:newId("g"),data:{valor:b.valor,descricao:b.desc,categoria:"Outros",quem,data:cfAno(b.data,cfK),forma:"cartao",pagoFatura:false,fatura:cfK,criado:Date.now(),origem:"conferencia"}});}
+      else if(s.tipo==="corrigir")ops.push({t:"merge",col:s.a.ref.col,id:s.a.ref.id,data:{valor:s.b.valor}});
+      else if(s.tipo==="pagar"){const a=s.a;if(a.ref.col==="gastos")ops.push({t:"merge",col:"gastos",id:a.ref.id,data:{pagoFatura:true}});
+        else if(a.ref.col==="contas")ops.push({t:"merge",col:"contas",id:a.ref.id,data:{paga:true,quitada:hoje}});}});
+    if(!ops.length){toast("Nada para aplicar.");return;}
+    const ok=await write(()=>aplicar(ops),`${ops.length} ${ops.length===1?"ajuste aplicado":"ajustes aplicados"}.`);
+    if(ok){sug.forEach(s=>cfSugOcultas.add(s.id));setTimeout(()=>{cfAtualiza();cfRenderItens();},400);}}});
+
+/* ===== Salvar: a diferença vira defasagem na semana (entrada ou saída), só depois de confirmar ===== */
+function cfSemana(){const mon=mondayOf(new Date()),w=saldoAte(mon);return {mon,saldo:w&&w.saldo!=null?r2(w.saldo):null};}
+let cfPend=null;
+$("cfSalvar").onclick=()=>{const d=cfLer();
   if(Object.values(d).some(v=>v!==null&&isNaN(v))){toast("Há um valor inválido.");return;}
-  if(!(d.compras>0)){toast("Digite o total de despesas do banco.");$("cfCompras").focus();return;}
-  const prev=Core.relatorio(S,cfK,new Date()).fatura.total,x=confCalc(d,prev);
-  const ok=await write(()=>aplicar([{t:"merge",col:"meses",id:cfK,data:{faturaReal:{...d,previsto:prev,em:ymd(new Date()),...(cfPdf?{pdf:cfPdf}:{})}}}]),`Fatura de ${mesCurto(cfK)} conferida. ${confTxt(x)}`);
-  if(ok)fechar("sheetConf");};
-$("cfApagar").onclick=async()=>{if(!confirm(`Apagar a conferência da fatura de ${mesNome(cfK)}?`))return;
-  const ok=await write(()=>aplicar([{t:"merge",col:"meses",id:cfK,data:{faturaReal:null}}]),"Conferência apagada.");if(ok)fechar("sheetConf");};
+  if(!(d.compras>0)&&d.aPagar==null){toast("Leia o PDF ou digite os valores do banco.");$("cfCompras").focus();return;}
+  const x=confCalc(d,cfK);cfPend={d,x};
+  if(x.dif==null||Math.abs(x.dif)<0.01){cfGravar(false);return;}
+  const ent=x.dif>0,v=Math.abs(x.dif),W=cfSemana(),dep=W.saldo!=null?r2(W.saldo+(ent?v:-v)):null,fim=addDays(W.mon,6);
+  const ja=S.gastos.filter(g=>g.tipo==="defasagem"&&g.fatura===cfK);
+  $("cfDef").innerHTML=`<b>Confirmar a defasagem</b>
+    <p class="small muted" style="margin:4px 0 10px">O app previu ${ent?"a mais":"a menos"} que o banco. Ao confirmar, a diferença entra na semana de ${dm(ymd(W.mon))} a ${dm(ymd(fim))} e a fatura de ${mesCurto(cfK)} no app passa a mostrar ${x.B.aPagar!=null?brl(x.B.aPagar):"o valor do banco"} a pagar.</p>
+    ${cfLinha("Valor da defasagem",brl(v))}${cfLinha("Sentido",ent?"Entrada · aumenta o saldo da semana":"Saída · diminui o saldo da semana",ent?"ent":"sai")}
+    ${cfLinha("Saldo da semana antes",W.saldo!=null?brl(W.saldo):"—")}${cfLinha("Saldo da semana depois",dep!=null?brl(dep):"—","tot")}
+    ${ja.length?`<p class="small muted" style="margin:6px 0 0">Já há ${ja.length===1?"uma defasagem":ja.length+" defasagens"} desta fatura na semana (${ja.map(g=>(g.sentido==="entrada"?"+":"−")+brl(g.valor)).join(", ")}). Esta soma só a diferença que restou.</p>`:""}
+    <div class="cf-def-acoes"><button type="button" class="btn" data-cfdef="sim">Confirmar e salvar</button><button type="button" class="btn ghost" data-cfdef="sem">Salvar sem defasagem</button><button type="button" class="btn ghost" data-cfdef="nao">Cancelar</button></div>`;
+  $("cfDef").hidden=false;$("cfDef").scrollIntoView({behavior:"smooth",block:"center"});};
+$("cfDef").addEventListener("click",e=>{const b=e.target.closest("[data-cfdef]");if(!b)return;const a=b.dataset.cfdef;
+  if(a==="nao"){$("cfDef").hidden=true;cfPend=null;return;}cfGravar(a==="sim");});
+async function cfGravar(comDef){if(!cfPend)return;const {d,x}=cfPend,k=cfK,ops=[];
+  const fr={...d,aPagar:x.B.aPagar,previstoBruto:x.A.bruto,adiantado:x.A.adiant,previstoLiquido:x.A.liquido,dif:x.dif,em:ymd(new Date())};
+  if(cfPdfR&&cfPdfR.resumo.vencimento.slice(0,7)===k){const R=cfPdfR;fr.pdf={venc:R.resumo.vencimento,lidos:R.itens.filter(i=>i.tipo!=="credito"&&i.valor>0).length,confere:R.confere,despBr:R.resumo.despBr,despEx:R.resumo.despEx};}
+  if(comDef&&x.dif!=null&&Math.abs(x.dif)>=0.01){const id=newId("df"),ent=x.dif>0,v=r2(Math.abs(x.dif));
+    ops.push({t:"set",col:"gastos",id,data:{tipo:"defasagem",sentido:ent?"entrada":"saida",valor:v,data:ymd(new Date()),descricao:`Defasagem da fatura de ${mesCurto(k)}`,categoria:"Defasagem",quem:ui.quem||pessoas()[0],fatura:k,criado:Date.now(),origem:"conferencia"}});
+    fr.def={id,sentido:ent?"entrada":"saida",valor:v};}
+  ops.push({t:"merge",col:"meses",id:k,data:{faturaReal:fr}});
+  const ok=await write(()=>aplicar(ops),fr.def?`Conferência salva. Defasagem de ${brl(fr.def.valor)} lançada como ${fr.def.sentido==="entrada"?"entrada":"saída"} na semana.`:`Fatura de ${mesCurto(k)} conferida. ${confTxt(x)}`);
+  if(ok){cfPend=null;$("cfDef").hidden=true;fechar("sheetConf");}}
+$("cfApagar").onclick=async()=>{const k=cfK;if(!confirm(`Apagar a conferência da fatura de ${mesNome(k)}?`))return;
+  const defs=S.gastos.filter(g=>g.tipo==="defasagem"&&g.fatura===k),ops=[{t:"merge",col:"meses",id:k,data:{faturaReal:null}}];
+  if(defs.length&&confirm(`Apagar também ${defs.length===1?"a defasagem lançada":"as "+defs.length+" defasagens lançadas"} na semana (${defs.map(g=>(g.sentido==="entrada"?"+":"−")+brl(g.valor)).join(", ")})?`))defs.forEach(g=>ops.push({t:"del",col:"gastos",id:g.id}));
+  const ok=await write(()=>aplicar(ops),"Conferência apagada.");if(ok)fechar("sheetConf");};
 $("tab-cartao").addEventListener("click",e=>{const b=e.target.closest("[data-fatconf]");if(b)abrirConf(b.dataset.fatconf);});
+
 function irFatura(k){ui.fat=k;renderCartao();}
 $("tab-cartao").addEventListener("click",e=>{
   const nv=e.target.closest("[data-fatnav]");if(nv){if(!nv.disabled)irFatura(addMonths(ui.fat||monthKey(today),Number(nv.dataset.fatnav)));return;}
@@ -2800,7 +2917,7 @@ function somaMetas(){const t=["mtFixa","mtDiversos","mtCartao","mtInvest","mtSob
   $("mtSoma").textContent=t+"%";$("mtSoma").classList.toggle("ruim",t!==100);}
 
 function render(){
-  if(typeof cfK!=="undefined"&&cfK&&$("sheetConf").open){try{cfAtualiza();cfAjTexto();}catch(e){}}
+  if(typeof cfK!=="undefined"&&cfK&&$("sheetConf").open&&$("cfDef").hidden){try{cfAtualiza();}catch(e){}}
   const ready=["gastos","cartao","contas","meses","config"].every(x=>S.loaded.has(x));
   $("status").textContent=db?((nomeUsuario?`Oi, ${nomeUsuario}. `:"")+(ready?"Tudo sincronizado.":"Carregando os dados…")):"Sem conexão com os dados.";
   renderQuem();renderForma();renderSemana();renderPainel();renderAno();renderCartao();renderContas();renderInvest();renderDesejos();renderCompras();renderAjustes();
@@ -3642,7 +3759,9 @@ $("semFatura").addEventListener("click",e=>{const b=e.target.closest("[data-gqui
 $("semLista").addEventListener("click",e=>{
   const c=e.target.closest("[data-pago]");
   if(c){write(()=>db.doc("gastos/"+c.dataset.pago).update({pagoFatura:c.getAttribute("aria-pressed")!=="true"}));return;}
-  const li=e.target.closest("li[data-g]");if(li)abrirGasto(li.dataset.g);});
+  const li=e.target.closest("li[data-g]");if(!li)return;const g=S.gastos.find(x=>x.id===li.dataset.g);
+  if(g&&g.tipo==="defasagem"){if(confirm(`${g.descricao||"Defasagem"}: ${g.sentido==="entrada"?"entrada":"saída"} de ${brl(g.valor)}.\n\nApagar este lançamento? A fatura de ${g.fatura?mesCurto(g.fatura):""} volta ao previsto sem o ajuste.`))write(()=>db.doc("gastos/"+g.id).delete(),"Defasagem apagada.");return;}
+  abrirGasto(li.dataset.g);});
 
 /* --- Painel --- */
 $("pvSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ui.pv=b.dataset.v;renderPainel();window.scrollTo(0,0);if(ui.pv==="ano")rolarGeral();});
